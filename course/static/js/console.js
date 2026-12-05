@@ -84,6 +84,19 @@ export class PyConsole {
     bar.append(this.stopBtn);
     if (this.hints.length) { this.hintBtn = btn("Hint", "btn-quiet", () => this.hint()); bar.append(this.hintBtn); }
     if (this.solution) { this.solBtn = btn("Show a solution", "btn-quiet", () => this.showSolution()); this.solBtn.hidden = true; bar.append(this.solBtn); }
+    // The quieter layout: one main button, and everything else in a small "More" menu.
+    if (document.body.classList.contains("v2")) {
+      const menu = h("div", { class: "pc-menu", role: "menu" });
+      const more = h("details", { class: "pc-more" }, h("summary", { class: "btn btn-quiet" }, "More"), menu);
+      const keep = [];
+      for (const b of [...bar.children]) {
+        if (b === this.checkBtn || b === this.stopBtn || (b === this.runBtn && !this.checkBtn)) keep.push(b);
+        else { b.className = "pc-menuitem"; b.setAttribute("role", "menuitem"); menu.append(b); }
+      }
+      menu.addEventListener("click", () => { more.open = false; });
+      if (this.checkBtn) this.checkBtn.textContent = "Check";
+      bar.replaceChildren(...keep, more);
+    }
     bar.append(this.status);
 
     const kids = [];

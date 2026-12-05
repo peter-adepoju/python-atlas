@@ -1,10 +1,10 @@
-import "./common.js?v=97b2d34bb1";
-import { $, $$, h, pageData, toast } from "../site.js?v=97b2d34bb1";
-import { mountConsoles } from "../console.js?v=97b2d34bb1";
-import { mountQuizzes, mountParsons } from "../quiz.js?v=97b2d34bb1";
-import { mountWidgets } from "../widgets/index.js?v=97b2d34bb1";
-import { progress, saveNow } from "../progress.js?v=97b2d34bb1";
-import { ensure } from "../runtime.js?v=97b2d34bb1";
+import "./common.js?v=e33dd2aedb";
+import { $, $$, h, pageData, toast } from "../site.js?v=e33dd2aedb";
+import { mountConsoles } from "../console.js?v=e33dd2aedb";
+import { mountQuizzes, mountParsons } from "../quiz.js?v=e33dd2aedb";
+import { mountWidgets } from "../widgets/index.js?v=e33dd2aedb";
+import { progress, saveNow } from "../progress.js?v=e33dd2aedb";
+import { ensure } from "../runtime.js?v=e33dd2aedb";
 
 const data = pageData("day-data");
 

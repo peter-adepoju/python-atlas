@@ -1,7 +1,7 @@
 // Anatomy of a line of code: click each part to see what it is.
 // params: {code: "print('Hi', name)", parts: [{text: "print", label: "function name", explain: "..."}]}
-import { h } from "../site.js?v=97b2d34bb1";
-import { py } from "../runtime.js?v=97b2d34bb1";
+import { h } from "../site.js?v=e33dd2aedb";
+import { py } from "../runtime.js?v=e33dd2aedb";
 
 export default function anatomy(el, { code, parts = [], run = true, inputs = [] }) {
   const line = h("div", { style: "font:600 1.25rem/1.9 var(--f-code);padding:.6rem .8rem;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;white-space:pre-wrap;overflow-x:auto" });

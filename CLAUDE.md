@@ -12,6 +12,17 @@ Write the course week by week, to the standard of Week 1 and the recent weeks (l
 
 Week numbers in cross-references: Phase 2 runs Week 14 (method) to 26 (exam): 15 to 16 recursion, 17 Big-O, 18 to 19 searching and sorting, 20 modules and stdlib, 21 shell, argparse and Git, 22 setting up, 23 text and data formats, 24 testing, 25 project (the `spend` expense tracker), 26 review and exam. Phase 3 starts at Week 28. Phase 4 (data structures and algorithms) starts at Week 41; Phase 5 (Advanced Python: generators, decorators, closures and `nonlocal`, context managers) comes after it, so lessons defer those topics to Phase 5. Check a day's title (`sed -n 2p course/content/wNNN/dD.md`) before writing "Week N" in a lesson.
 
+## Shorter lessons (prototype, December 2026)
+
+A friend's feedback: days are too long (median 180 planned minutes) and the page is too busy. Peter chose a 45-minute core lesson page plus a separate optional "More practice" page, a quieter UI, and one optional weekly "Prefer video?" link (no embedded videos). A prototype of Week 29 Day 2 is built to `docs/preview/w029d2.html` and `w029d2-more.html`; the live day pages are unchanged until Peter and the friend have given feedback. How it works:
+
+- In the day's Markdown, `core=yes` on an `exercise` or `bughunt` keeps it on the lesson page, and `core=N` on the quiz keeps its first N questions there. Everything else (other exercises, bug hunts, Parsons, the daily challenge, the rest of the quiz) goes to the More practice page. "## Practice" shows as "## Try it".
+- `course/build.py`: `PREVIEW` (the set of day ids built this way), `CORE_MINUTES`, `split_day`, `build_preview`; templates `course/templates/lesson.html` and `more.html`; script `course/static/js/pages/lesson.js`; styles under `.v2` at the end of `site.css`; `console.js` shows one main button plus a "More" menu on `body.v2` pages.
+- The second half of a split quiz gets `offset=N`, so its saved answers and review cards keep the keys `qa:<id>#i` and `srs:<id>#i` they had as one quiz.
+- `course/videos.py`: `WEEKLY` maps a week number to an optional lecture link (title, source, url, note). Only link free material, credit the source, and check the link works.
+
+The build also protects dunder names written outside backticks (`protect_dunders` in `build.py`): Markdown used to turn `__eq__` into a bold "eq" on 132 pages.
+
 ## Style rules (Peter's, non-negotiable)
 
 - No em dashes anywhere. British spelling.

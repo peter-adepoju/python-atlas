@@ -1,6 +1,6 @@
 // Loop counter: pick a loop shape, see how many times its body runs for n = 8, 16, 32, ...
 // and what happens to the count each time n doubles.
-import { h } from "../site.js?v=97b2d34bb1";
+import { h } from "../site.js?v=e33dd2aedb";
 
 const PRESETS = {
   single: { code: "for i in range(n):\n    body()", f: n => n, cls: "O(n)" },

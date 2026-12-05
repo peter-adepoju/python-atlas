@@ -48,8 +48,19 @@ VERSION = _asset_version()
 MD_EXT = ["tables", "fenced_code", "attr_list", "md_in_html", "sane_lists", "smarty"]
 
 
+# A special name such as __eq__ written outside backticks would otherwise turn into bold "eq".
+DUNDER_RE = re.compile(r"(?<![\w`\\])(__[a-z][a-z0-9_]*?__(?:\.py\b)?)(?![\w`])")
+CODE_RE = re.compile(r"(```.*?```|~~~.*?~~~|``.+?``|`[^`\n]+`)", re.S)
+
+
+def protect_dunders(text: str) -> str:
+    """Wrap special names outside code in backticks, so Markdown shows them as code, not bold."""
+    parts = CODE_RE.split(text or "")
+    return "".join(p if i % 2 else DUNDER_RE.sub(r"`\1`", p) for i, p in enumerate(parts))
+
+
 def md(text: str) -> str:
-    return markdown.markdown(text, extensions=MD_EXT, output_format="html5")
+    return markdown.markdown(protect_dunders(text), extensions=MD_EXT, output_format="html5")
 
 
 def md_inline(text: str) -> str:
@@ -221,7 +232,8 @@ def render_block(kind, attrs, body, day: Day) -> str:
         except yaml.YAMLError as e:
             raise ValueError(f"Quiz YAML error in {day.id}: {e}") from None
         out = []
-        for i, q in enumerate(qs):
+        offset = int(kw.get("offset", 0))
+        for i, q in enumerate(qs, start=offset):
             item = {"type": q.get("type", "mc"), "q": md_inline(q["q"]),
                     "answer": q["answer"], "explain": md_inline(q.get("explain", ""))}
             if "options" in q:
@@ -231,7 +243,7 @@ def render_block(kind, attrs, body, day: Day) -> str:
             out.append(item)
             day.cards.append({"id": f"{qid}#{i}", "day": day.id, **item})
         day.cells.append(("md", "### Quiz\n\nTake this quiz on the website: it is marked for you and feeds your daily review."))
-        return (f'<div class="quiz" data-id="{qid}"><div class="pc-label"><span>Quiz</span><span>{len(out)} questions</span></div>{head}'
+        return (f'<div class="quiz" data-id="{qid}"' + (f' data-offset="{offset}"' if offset else "") + f'><div class="pc-label"><span>Quiz</span><span>{len(out)} questions</span></div>{head}'
                 f'<script type="application/json">{json.dumps(out)}</script></div>')
 
     if kind == "files":
@@ -375,6 +387,7 @@ def notebook(day_meta, day: Day) -> dict:
     cells = []
 
     def mdcell(t):
+        t = protect_dunders(t)
         cells.append({"cell_type": "markdown", "metadata": {}, "source": t.splitlines(keepends=True)})
 
     def codecell(t):
@@ -539,6 +552,121 @@ PAGE_DESC = {
 }
 
 
+# ------------------------------------------------------------------ the shorter lesson (prototype)
+
+# Days built in the new two-page layout, under docs/preview/, for review before the whole course moves to it.
+PREVIEW = {"w029d2"}
+CORE_MINUTES = 45
+QUIZ_ITEM_RE = re.compile(r"^- ", re.M)
+
+
+def split_day(text: str):
+    """Split a day's Markdown into the core lesson and the optional extras.
+
+    The lesson keeps the teaching, the exercises marked core=yes, the first N questions of a quiz marked
+    core=N, the summary and "Before you go". Everything else (other exercises, bug hunts, puzzles, the rest
+    of the quiz and the daily challenge with its section) moves to the extras, grouped by kind."""
+    lesson, extras = [], {"exercise": [], "bughunt": [], "parsons": [], "quiz": [], "challenge": []}
+    challenge_heads = ("## Daily challenge", "## Forge bonus")
+    pos, in_challenge = 0, False
+    sections = re.split(r"(?m)^(?=## )", text)
+    for sec in sections:
+        head = sec.split("\n", 1)[0].strip()
+        if head.startswith(challenge_heads):
+            extras["challenge"].append(sec)
+            continue
+        if head == "## Practice":
+            sec = sec.replace("## Practice", "## Try it", 1)
+        out, pos = [], 0
+        for m in BLOCK_RE.finditer(sec):
+            out.append(sec[pos:m.start()])
+            kind, attrs, body = m.group(1), m.group(2), m.group(3)
+            _, kw = parse_attrs(attrs)
+            if kind in ("exercise", "bughunt") and kw.get("core") != "yes":
+                extras[kind].append(m.group(0))
+            elif kind == "parsons":
+                extras["parsons"].append(m.group(0))
+            elif kind == "quiz" and "core" in kw:
+                n = int(kw["core"])
+                starts = [q.start() for q in QUIZ_ITEM_RE.finditer(body)]
+                cut = starts[n] if n < len(starts) else len(body)
+                out.append(f":::quiz{attrs}\n{body[:cut]}:::\n\n")
+                if cut < len(body):
+                    extras["quiz"].append(f":::quiz{attrs} offset={n}\n{body[cut:]}:::\n")
+            else:
+                out.append(m.group(0))
+            pos = m.end()
+        out.append(sec[pos:])
+        lesson.append("".join(out))
+    more = []
+    for kind, title in (("exercise", "## Exercises"), ("bughunt", "## Bug hunts"), ("parsons", "## Puzzle"), ("quiz", "## More quiz questions")):
+        if extras[kind]:
+            more.append(title + "\n\n" + "\n\n".join(extras[kind]))
+    more += extras["challenge"]
+    # A section left with only a heading and no text (such as "Try it" on a day with no core exercises) is dropped.
+    lesson_text = "".join(s for s in lesson if s.strip() and not re.fullmatch(r"## [^\n]*\s*", s))
+    return lesson_text, "\n\n".join(more), {k: len(v) for k, v in extras.items()}
+
+
+def build_preview(w, d, course, path):
+    from videos import WEEKLY
+    meta, text = load_day(path)
+    lesson_md, more_md, counts = split_day(text)
+    lesson_day, more_day = Day(d["id"]), Day(d["id"])
+    lesson_body, toc = add_heading_ids(render_body(lesson_md, lesson_day))
+    more_body, more_toc = add_heading_ids(render_body(more_md, more_day))
+    out = OUT / "preview"
+    out.mkdir(exist_ok=True)
+    phase = course["phases"][w["phase"] - 1]
+    n_ex = len(lesson_day.exercises)
+    quiz_n = sum(1 for c in lesson_day.cards)
+    facts = [f"About {CORE_MINUTES} minutes", f"{n_ex} exercise{'s' if n_ex != 1 else ''}"]
+    if quiz_n:
+        facts.append(f"{quiz_n} quiz questions")
+    extra_bits = []
+    if counts["exercise"] + counts["bughunt"]:
+        k = counts["exercise"] + counts["bughunt"]
+        extra_bits.append(f"{k} more exercise{'s' if k != 1 else ''}")
+    if counts["parsons"]:
+        extra_bits.append("a puzzle")
+    if counts["quiz"]:
+        extra_bits.append("more quiz questions")
+    if counts["challenge"]:
+        extra_bits.append("the Forge bonus" if d["forge"] else "a challenge")
+    extra_line = ", ".join(extra_bits[:-1]) + (" and " if len(extra_bits) > 1 else "") + (extra_bits[-1] if extra_bits else "")
+    colab = f"https://colab.research.google.com/github/{REPO}/blob/{BRANCH}/docs/notebooks/{d['id']}.ipynb"
+    video = WEEKLY.get(w["week"])
+    data = {"id": d["id"], "week": w["week"], "day": d["day"], "title": d["title"],
+            "core": [x["id"] for x in lesson_day.exercises], "extras": [x["id"] for x in more_day.exercises]}
+    toc_html = "".join(f'<li><a href="#{s}">{esc(t)}</a></li>' for s, t in toc)
+    where = f'<a href="../map.html#week-{w["week"]}">Week {w["week"]}</a> · Day {d["day"]}'
+    first = re.split(r"(?<=[.!?])\s", plain_full(meta.get("intro", "")), maxsplit=1)[0]
+    lesson_html = template("lesson.html")
+    for k, v in {"where": where, "title": esc(d["title"]), "intro": esc(first), "facts": " · ".join(facts),
+                 "toc": toc_html, "body": lesson_body, "id": d["id"], "more_line": esc(extra_line),
+                 "data": json.dumps(data)}.items():
+        lesson_html = lesson_html.replace("{{" + k + "}}", v)
+    video_html = ""
+    if video:
+        video_html = (f'<aside class="v2-video"><p class="v2-video-q">Prefer video?</p>'
+                      f'<p><a href="{esc(video["url"])}" target="_blank" rel="noopener">{esc(video["title"])}</a> '
+                      f'({esc(video["source"])}). {md_inline(video["note"])}</p></aside>')
+    more_html = template("more.html")
+    for k, v in {"where": where, "title": esc(d["title"]), "id": d["id"], "body": more_body, "video": video_html,
+                 "colab": colab, "notebook": f"../notebooks/{d['id']}.ipynb", "data": json.dumps(data)}.items():
+        more_html = more_html.replace("{{" + k + "}}", v)
+    script = f'<script type="module" src="../assets/js/pages/lesson.js?v={VERSION}"></script>'
+    (out / f"{d['id']}.html").write_text(page(f"Week {w['week']} Day {d['day']}: {d['title']}", lesson_html, depth=1,
+                                         path=f"preview/{d['id']}.html", index=False, scripts=script, page_class="page-day v2 v2-lesson"))
+    (out / f"{d['id']}-more.html").write_text(page(f"More practice: {d['title']}", more_html, depth=1,
+                                              path=f"preview/{d['id']}-more.html", index=False, scripts=script, page_class="page-day v2 v2-more"))
+
+
+def plain_full(text: str) -> str:
+    """Markdown to plain text, without the length limit of plain()."""
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", md(text or "")))).strip()
+
+
 def build():
     course = curriculum.build()
     if OUT.exists():
@@ -630,6 +758,10 @@ def build():
             page(f"Week {w['week']} Day {d['day']}: {dm['title']}", html_body, depth=1,
                  path=f"days/{d['id']}.html", desc=plain(meta.get("intro", "")),
                  scripts=f'<script type="module" src="../assets/js/pages/day.js?v={VERSION}"></script>', page_class="page-day"))
+
+    for w, d in flat:
+        if d["id"] in PREVIEW and d["id"] in built:
+            build_preview(w, d, course, built[d["id"]])
 
     (OUT / "assets" / "data" / "course.json").write_text(json.dumps(index))
     (OUT / "assets" / "data" / "cards.json").write_text(json.dumps(cards))

@@ -1,7 +1,7 @@
 // Quizzes and Parsons puzzles.
-import { h, $, $$ } from "./site.js?v=97b2d34bb1";
-import { progress } from "./progress.js?v=97b2d34bb1";
-import { makeEditor } from "./editor.js?v=97b2d34bb1";
+import { h, $, $$ } from "./site.js?v=e33dd2aedb";
+import { progress } from "./progress.js?v=e33dd2aedb";
+import { makeEditor } from "./editor.js?v=e33dd2aedb";
 
 const clean = (s) => String(s).trim().replace(/\s+/g, " ").toLowerCase();
 const normOut = (s) => String(s).split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").trim();
@@ -86,11 +86,16 @@ export function mountQuizzes(root = document) {
     const qs = JSON.parse($("script", el).textContent);
     let answered = 0, right = 0;
     const score = h("div", { class: "quiz-score", "aria-live": "polite" });
-    const prev = progress.get("quiz:" + id);
+    const scoreKey = "quiz:" + id + (el.dataset.offset ? "@" + el.dataset.offset : "");
+    const prev = progress.get(scoreKey);
     if (prev) score.textContent = `Your best so far: ${prev.best} of ${qs.length}.`;
-    qs.forEach((q, i) => {
+    // A quiz split across two pages: the second part starts at its offset, so saved answers and
+    // review cards keep the keys they had when the quiz was one block.
+    const offset = +(el.dataset.offset || 0);
+    qs.forEach((q, j) => {
+      const i = j + offset;
       const answerKey = `qa:${id}#${i}`;
-      el.append(h("div", { class: "q-num" }, `Question ${i + 1} of ${qs.length}`), renderQuestion(q, {
+      el.append(h("div", { class: "q-num" }, `Question ${j + 1} of ${qs.length}`), renderQuestion(q, {
         saved: id ? progress.get(answerKey) : undefined,
         onSave: (v) => { if (id) progress.set(answerKey, v); },
         onAnswer: (ok, { restored } = {}) => {
@@ -102,7 +107,7 @@ export function mountQuizzes(root = document) {
             progress.activity(ok ? 2 : 1);
           }
           if (answered === qs.length) {
-            if (!restored) progress.update("quiz:" + id, (p) => ({ score: right, total: qs.length, best: Math.max((p && p.best) || 0, right) }));
+            if (!restored) progress.update(scoreKey, (p) => ({ score: right, total: qs.length, best: Math.max((p && p.best) || 0, right) }));
             score.textContent = `You got ${right} of ${qs.length} on the first try.` + (right < qs.length ? " The ones you missed will come back in your daily review." : "");
           } else {
             score.textContent = `${answered} of ${qs.length} answered so far. Your answers are saved, so you can finish later.`;
