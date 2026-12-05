@@ -1,7 +1,7 @@
 // Dictionary lab: a dictionary drawn as key -> value rows. Run an operation and see which
 // entries were added, changed or removed, and what the operation returned.
-import { h } from "../site.js?v=b515c5e82e";
-import { py } from "../runtime.js?v=b515c5e82e";
+import { h } from "../site.js?v=1b0b517624";
+import { py } from "../runtime.js?v=1b0b517624";
 
 const DEFAULT_OPS = ['d["Ada"]', 'd["Bo"] = 55', 'd["Ada"] = 95', 'del d["Cy"]', '"Ada" in d', '93 in d', 'd["Zed"]',
   'd.get("Zed")', 'd.get("Zed", 0)', "len(d)", "list(d)", "d.keys()", "d.values()", "d.items()", 'd.pop("Ada")',

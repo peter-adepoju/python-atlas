@@ -1,6 +1,6 @@
 // round, int, floor and ceil on a number line. Python computes every value.
-import { h, svg } from "../site.js?v=b515c5e82e";
-import { py } from "../runtime.js?v=b515c5e82e";
+import { h, svg } from "../site.js?v=1b0b517624";
+import { py } from "../runtime.js?v=1b0b517624";
 
 export default function roundlab(el, { start = 2.5 } = {}) {
   const slider = h("input", { type: "range", min: -4, max: 4, step: 0.1, value: start, style: "flex:1", "aria-label": "x" });

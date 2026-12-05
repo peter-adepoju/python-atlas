@@ -1,7 +1,7 @@
 // Quizzes and Parsons puzzles.
-import { h, $, $$ } from "./site.js?v=b515c5e82e";
-import { progress } from "./progress.js?v=b515c5e82e";
-import { makeEditor } from "./editor.js?v=b515c5e82e";
+import { h, $, $$ } from "./site.js?v=1b0b517624";
+import { progress } from "./progress.js?v=1b0b517624";
+import { makeEditor } from "./editor.js?v=1b0b517624";
 
 const clean = (s) => String(s).trim().replace(/\s+/g, " ").toLowerCase();
 const normOut = (s) => String(s).split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").trim();

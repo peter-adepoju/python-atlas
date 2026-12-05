@@ -1,6 +1,6 @@
 // Towers of Hanoi: step through the moves the recursive solution makes, and see which call
 // (which size of tower, from which peg to which) each move belongs to.
-import { h } from "../site.js?v=b515c5e82e";
+import { h } from "../site.js?v=1b0b517624";
 
 export default function hanoi(el, { n = 3, max = 6 } = {}) {
   let discs = n, step = 0, moves = [], timer = null;

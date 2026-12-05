@@ -1,6 +1,6 @@
 // Two ways to approximate a square root: bisection (halve the interval) and Newton's method
 // (average a guess with x / guess). Each row is one step; the bar shows how many digits are right.
-import { h } from "../site.js?v=b515c5e82e";
+import { h } from "../site.js?v=1b0b517624";
 
 export default function approx(el, { x = 2, steps = 12 } = {}) {
   const ix = h("input", { type: "number", min: 0.01, step: "any", class: "w-input", value: x, style: "width:7em", "aria-label": "x" });

@@ -1,7 +1,7 @@
 // Search the whole course: lessons (titles, sections and goals), weeks on the map, and pages.
 // Opens with the header's search box, Ctrl K (Cmd K on a Mac) or the / key.
-import { h, SITE } from "./site.js?v=b515c5e82e";
-import { progress } from "./progress.js?v=b515c5e82e";
+import { h, SITE } from "./site.js?v=1b0b517624";
+import { progress } from "./progress.js?v=1b0b517624";
 
 const PAGES = [
   { k: "page", u: "map.html", t: "Course map", s: ["all 104 weeks, phase by phase"] },
