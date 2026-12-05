@@ -21,6 +21,10 @@ A friend's feedback: days were too long (median 180 planned minutes) and the pag
 - Buttons: an exercise shows **Check** and **Hint**, everything else is under **More**. Write lesson text to match.
 - `docs/preview/` only holds redirects from the prototype's links.
 
+## Notes (December 2026)
+
+Learners can write notes on any lesson: **Notes** in the lesson bar opens a panel, and `notebook.html` lists every note on a full page. `course/static/js/notes.js` holds the editor (Quill 2, with KaTeX for `$...$` maths and highlight.js for Python code blocks; all vendored in `course/static/vendor/notes/` with `LICENSES.txt`), the PDF export (html2canvas and jsPDF, A4, page breaks between lines) and "Save to Google Drive" (Google Identity Services token, `drive.file` scope, a "Python Atlas notes" folder, one PDF per lesson that is replaced on each save). Notes are stored with progress under `note:<day id>` (Quill Delta ops), so they sync to the account; `notefile:<day id>` remembers the Drive file. The Drive button only shows when `googleClientId` is set in `course/static/config.js` (a public OAuth client ID; never a secret). The page of a note is white in both themes, so it matches the PDF.
+
 The build also protects dunder names written outside backticks (`protect_dunders` in `build.py`): Markdown used to turn `__eq__` into a bold "eq" on 132 pages.
 
 ## Style rules (Peter's, non-negotiable)

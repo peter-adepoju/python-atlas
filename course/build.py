@@ -850,6 +850,7 @@ def build():
                              ("map.html", "Course map", "page-map"),
                              ("playground.html", "Playground", "page-play"),
                              ("review.html", "Daily review", "page-review"),
+                             ("notebook.html", "Notebook", "page-notebook v2"),
                              ("account.html", "Your account", "page-account"),
                              ("settings.html", "Settings", "page-settings"),
                              ("privacy.html", "Privacy", "page-privacy"),
@@ -870,7 +871,7 @@ def build():
             }) + "</script>"
         (OUT / name).write_text(page(title, body, depth=0, scripts=script, page_class=cls, extra_head=extra,
                                      path=name, desc=PAGE_DESC.get(name, ""),
-                                     index=name not in ("account.html", "settings.html", "review.html")))
+                                     index=name not in ("account.html", "settings.html", "review.html", "notebook.html")))
     (OUT / "offline.html").write_text(page("Offline", template("pages/offline.html"), depth=0, path="offline.html", index=False,
                                            scripts=f'<script type="module" src="assets/js/pages/common.js?v={VERSION}"></script>'))
     (OUT / "sw.js").write_text(template("sw.js").replace("{{version}}", VERSION))

@@ -10,4 +10,8 @@ window.COURSE_CONFIG = {
   tutorEnabled: true,
   // Set to true once Google is switched on in Supabase (Authentication, Sign In / Providers, Google).
   googleSignIn: true,
+  // For "Save to Google Drive" in notes: an OAuth client ID (Web application) from Google Cloud, with
+  // this site's address under "Authorised JavaScript origins" and the Google Drive API switched on.
+  // A client ID is public, not a secret. Leave it empty to hide the Drive button.
+  googleClientId: "",
 };

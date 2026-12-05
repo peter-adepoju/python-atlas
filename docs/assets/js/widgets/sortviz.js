@@ -1,6 +1,6 @@
 // Sorting, step by step: bars for the values, the two being compared, swaps and the part known
 // to be sorted. Counts comparisons and moves so the algorithms can be compared on the same data.
-import { h } from "../site.js?v=b515c5e82e";
+import { h } from "../site.js?v=1b0b517624";
 
 function framesFor(algo, start) {
   const a = start.slice(), out = [];
