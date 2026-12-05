@@ -1,9 +1,9 @@
 // Code consoles: editable Python with Run, X-ray, Check and a real-feeling terminal.
-import { h, $, $$, toast } from "./site.js?v=e33dd2aedb";
-import { py, onStatus, stop } from "./runtime.js?v=e33dd2aedb";
-import { makeEditor } from "./editor.js?v=e33dd2aedb";
-import { XRay } from "./xray.js?v=e33dd2aedb";
-import { progress } from "./progress.js?v=e33dd2aedb";
+import { h, $, $$, toast } from "./site.js?v=e131c68f0f";
+import { py, onStatus, stop } from "./runtime.js?v=e131c68f0f";
+import { makeEditor } from "./editor.js?v=e131c68f0f";
+import { XRay } from "./xray.js?v=e131c68f0f";
+import { progress } from "./progress.js?v=e131c68f0f";
 
 const norm = (s) => String(s).split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
 
@@ -77,7 +77,7 @@ export class PyConsole {
     this.runBtn = btn("Run", "btn-run", () => this.run(), "Run (Ctrl+Enter)");
     const bar = h("div", { class: "pc-bar" }, this.runBtn);
     bar.append(btn("X-ray", "btn-quiet", () => this.xray(), "Step through line by line and see memory"));
-    if (this.tests) bar.append(this.checkBtn = btn("Check my answer", "btn-check", () => this.check()));
+    if (this.tests) bar.append(this.checkBtn = btn("Check", "btn-check", () => this.check()));
     bar.append(btn("Reset", "btn-quiet", () => this.reset(), "Go back to the starting code"));
     this.stopBtn = btn("Stop", "btn-stop", () => stop("stopped"));
     this.stopBtn.hidden = true;
@@ -90,11 +90,10 @@ export class PyConsole {
       const more = h("details", { class: "pc-more" }, h("summary", { class: "btn btn-quiet" }, "More"), menu);
       const keep = [];
       for (const b of [...bar.children]) {
-        if (b === this.checkBtn || b === this.stopBtn || (b === this.runBtn && !this.checkBtn)) keep.push(b);
+        if (b === this.checkBtn || b === this.stopBtn || b === this.hintBtn || (b === this.runBtn && !this.checkBtn)) keep.push(b);
         else { b.className = "pc-menuitem"; b.setAttribute("role", "menuitem"); menu.append(b); }
       }
       menu.addEventListener("click", () => { more.open = false; });
-      if (this.checkBtn) this.checkBtn.textContent = "Check";
       bar.replaceChildren(...keep, more);
     }
     bar.append(this.status);

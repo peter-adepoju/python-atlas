@@ -1,7 +1,7 @@
 // try/except flow: a program with try and except, run on an input you choose. Lines that ran
 // are marked, lines that were skipped are faded, and the line that raised is flagged.
-import { h } from "../site.js?v=e33dd2aedb";
-import { py } from "../runtime.js?v=e33dd2aedb";
+import { h } from "../site.js?v=e131c68f0f";
+import { py } from "../runtime.js?v=e131c68f0f";
 
 const CODE = `text = input("Number: ")
 try:

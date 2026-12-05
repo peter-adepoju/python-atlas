@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="site-root" content="../">
-<meta name="site-version" content="e33dd2aedb">
+<meta name="site-version" content="e131c68f0f">
 <title>Week 62 Day 6: Forge | Python Atlas</title>
 <link rel="icon" href="../assets/img/icon.svg?v=e4efbcf1e7" type="image/svg+xml">
 <link rel="manifest" href="../manifest.webmanifest?v=482f5997e4">
@@ -18,11 +18,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="../assets/vendor/codemirror.css?v=e33dd2aedb">
-<link rel="stylesheet" href="../assets/css/site.css?v=e33dd2aedb">
+<link rel="stylesheet" href="../assets/vendor/codemirror.css?v=e131c68f0f">
+<link rel="stylesheet" href="../assets/css/site.css?v=e131c68f0f">
 <script>try { const s = JSON.parse(localStorage.getItem("atlas.settings") || "{}"), r = document.documentElement; if (s.theme && s.theme !== "auto") r.dataset.theme = s.theme; if (s.textSize) r.style.setProperty("--text-scale", s.textSize); if (s.codeSize) r.style.setProperty("--code-scale", s.codeSize); if (s.motion === "reduce") r.classList.add("reduce-motion"); } catch (e) {}</script>
-<script src="../assets/config.js?v=e33dd2aedb"></script>
-<script src="../assets/vendor/codemirror.js?v=e33dd2aedb" defer></script>
+<script src="../assets/config.js?v=e131c68f0f"></script>
+<script src="../assets/vendor/codemirror.js?v=e131c68f0f" defer></script>
 <meta name="description" content="This week was about what’s really going on when Python stores your data: names bound in namespaces, objects with identity and (sometimes) mutable values,...">
 <link rel="canonical" href="https://peter-adepoju.github.io/python-atlas/days/w062d6.html">
 <meta property="og:site_name" content="Python Atlas">
@@ -35,7 +35,7 @@
 <meta name="twitter:card" content="summary_large_image">
 
 </head>
-<body class="page-day">
+<body class="page-day v2 v2-lesson">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="../index.html" aria-label="Python Atlas home">
@@ -69,34 +69,20 @@
   </div>
 </header>
 <main id="main">
-<div class="day">
-  <aside class="day-rail" aria-label="Today's outline">
-    <div class="rail-inner">
-      <a class="rail-week" href="../map.html#week-62">Week 62: The memory model</a>
-      <ol class="rail-toc"><li><a href="#warm-up" data-sec="warm-up">Warm-up</a></li><li><a href="#mixed-review" data-sec="mixed-review">Mixed review</a></li><li><a href="#forge-an-identity-map" data-sec="forge-an-identity-map">Forge: an identity map</a></li><li><a href="#forge-bonus-copy-on-write" data-sec="forge-bonus-copy-on-write">Forge bonus: copy-on-write</a></li><li><a href="#weekly-quiz" data-sec="weekly-quiz">Weekly quiz</a></li><li><a href="#week-62-review" data-sec="week-62-review">Week 62 review</a></li></ol>
-      <div class="rail-meter"><div class="meter"><span id="day-meter"></span></div><span id="day-meter-label">0% done</span></div>
-      <a class="btn btn-quiet rail-colab" href="https://colab.research.google.com/github/peter-adepoju/python-atlas/blob/main/docs/notebooks/w062d6.ipynb" target="_blank" rel="noopener">Open notebook in Colab</a>
-    </div>
-  </aside>
-  <article class="day-main">
-    <header class="day-head">
-      <ol class="crumbs" aria-label="You are here"><li><a href="../map.html">Course map</a></li><li><a href="../map.html#phase-5">Phase 5: Advanced Python</a></li><li><a href="../map.html#week-62">Week 62: The memory model</a></li><li aria-current="page">Day 6 of 6</li></ol>
-      <p class="day-where"><span>Week 62, Day 6</span><span class="forge-tag">Forge day</span></p>
+<div class="v2-wrap">
+  <div class="v2-bar">
+    <span class="v2-where"><a href="../map.html#week-62">Week 62</a> · Day 6</span>
+    <button type="button" class="v2-contents" aria-expanded="false" aria-controls="v2-toc">Contents</button>
+    <span class="v2-progress" id="v2-progress" aria-live="polite"></span>
+  </div>
+  <nav class="v2-toc" id="v2-toc" hidden aria-label="On this page"><ol><li><a href="#warm-up">Warm-up</a></li><li><a href="#forge-an-identity-map">Forge: an identity map</a></li><li><a href="#weekly-quiz">Weekly quiz</a></li><li><a href="#week-62-review">Week 62 review</a></li></ol></nav>
+  <article class="v2-main">
+    <header class="v2-head">
       <h1>Forge</h1>
-      <div class="day-intro"><p>This week was about what&rsquo;s really going on when Python stores your data: names bound in namespaces, objects with identity and (sometimes) mutable values, reference counting and the cycle collector, shallow and deep copies, and weak references. Today&rsquo;s Forge is a repository with an <strong>identity map</strong>, the pattern databases and object mappers use so that one record is never loaded as two different objects: it holds objects weakly, can pin them, attaches metadata without keeping them alive, and lets you edit a deep copy that&rsquo;s only written back if the edit succeeds. The bonus is a <strong>copy-on-write</strong> list whose copies cost nothing until someone writes. The weekly quiz and review finish the week.</p></div>
-      <div class="day-cards">
-        <section class="day-goals">
-          <div class="card-head"><h2 class="mini">By the end of today you can</h2></div>
-          <ul class="goal-list"><li>Build an identity map with weak values, pins and weak metadata</li><li>Edit deep copies and commit them back to shared objects only on success</li><li>Implement copy-on-write sharing with ownership tracked by weakref.finalize</li><li>Predict sharing, identity and object lifetimes in mixed code</li></ul>
-        </section>
-        <section class="day-plan">
-          <div class="card-head"><h2 class="mini">Today's plan</h2><span class="card-total">3 h</span></div>
-          <div class="plan-bar" aria-hidden="true"><span class="plan-seg s0" style="flex:15" title="Warm-up: predict: 15 min"></span><span class="plan-seg s1" style="flex:30" title="Mixed review practice: 30 min"></span><span class="plan-seg s0" style="flex:60" title="Forge: an identity map: 60 min"></span><span class="plan-seg s1" style="flex:40" title="Forge bonus: copy-on-write: 40 min"></span><span class="plan-seg s0" style="flex:25" title="Weekly quiz: 25 min"></span><span class="plan-seg s1" style="flex:10" title="Week 62 review: 10 min"></span></div><button type="button" class="plan-toggle" aria-expanded="false" aria-controls="plan-list">6 parts. Show the plan</button><ol class="plan-list" id="plan-list"><li><span class="plan-at">0:00</span><span class="plan-what">Warm-up: predict</span><span class="plan-min">15 min</span></li><li><span class="plan-at">0:15</span><span class="plan-what">Mixed review practice</span><span class="plan-min">30 min</span></li><li><span class="plan-at">0:45</span><span class="plan-what">Forge: an identity map</span><span class="plan-min">60 min</span></li><li><span class="plan-at">1:45</span><span class="plan-what">Forge bonus: copy-on-write</span><span class="plan-min">40 min</span></li><li><span class="plan-at">2:25</span><span class="plan-what">Weekly quiz</span><span class="plan-min">25 min</span></li><li><span class="plan-at">2:50</span><span class="plan-what">Week 62 review</span><span class="plan-min">10 min</span></li></ol>
-        </section>
-      </div>
-      <p class="day-links"><a href="https://colab.research.google.com/github/peter-adepoju/python-atlas/blob/main/docs/notebooks/w062d6.ipynb" target="_blank" rel="noopener">Open today's notebook in Google Colab</a> or <a href="../notebooks/w062d6.ipynb" download>download it</a>. Exercises today are worth 100 points.</p>
+      <p class="v2-intro">This week was about what’s really going on when Python stores your data: names bound in namespaces, objects with identity and (sometimes) mutable values, reference counting and the cycle collector, shallow and deep copies, and weak references.</p>
+      <p class="v2-facts">About 55 minutes · 1 exercise · 5 quiz questions</p>
     </header>
-    <div class="day-body">
+    <div class="day-body v2-body">
 <h2 id="warm-up">Warm-up</h2>
 <div class="pc pc-predict" data-kind="predict" data-id="w062d6-p1"><textarea class="pc-src pc-code" hidden>a = [1]
 b = a
@@ -140,79 +126,6 @@ print(len(cache), r() is i)
 i = Item()
 print(len(cache), r())</textarea></div>
 <p>If any surprised you, revisit <a href="w062d1.html">names and references</a>, <a href="w062d2.html">identity and mutability</a>, <a href="w062d3.html">garbage collection</a>, <a href="w062d4.html">shallow and deep copies</a> or <a href="w062d5.html">weak references</a>.</p>
-<h2 id="mixed-review">Mixed review</h2>
-<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w062d6-mix_gc" data-points="10"><div class="pc-label"><span>Exercise</span><span class="pc-pts">10 points</span></div><div class="pc-title">Pausing the collector</div><div class="pc-prompt"><p>Write a context manager <code>gc_paused()</code> (with <code>@contextmanager</code>, Week 61) that switches off automatic cycle collection for its block and afterwards <strong>restores the previous state</strong>: if collection was already off before, it stays off. It must work when nested and when the block raises.</p></div><textarea class="pc-src pc-code" hidden>import gc
-from contextlib import contextmanager
-
-@contextmanager
-def gc_paused():
-    ___</textarea><textarea class="pc-src pc-tests" hidden>def test_paused():
-    &quot;a context manager around gc&quot;
-    import gc
-    gc.enable()
-    try:
-        with gc_paused():
-            assert not gc.isenabled()
-            with gc_paused():
-                assert not gc.isenabled()
-            assert not gc.isenabled()
-        assert gc.isenabled()
-        try:
-            with gc_paused():
-                raise ValueError
-        except ValueError:
-            pass
-        assert gc.isenabled()
-        gc.disable()
-        with gc_paused():
-            pass
-        assert not gc.isenabled()
-    finally:
-        gc.enable()</textarea><textarea class="pc-src pc-solution" hidden>import gc
-from contextlib import contextmanager
-
-@contextmanager
-def gc_paused():
-    was_enabled = gc.isenabled()
-    gc.disable()
-    try:
-        yield
-    finally:
-        if was_enabled:
-            gc.enable()</textarea></div>
-<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w062d6-mix_memo" data-points="10"><div class="pc-label"><span>Exercise</span><span class="pc-pts">10 points</span></div><div class="pc-title">A memo that forgets</div><div class="pc-prompt"><p>Write a decorator <code>weak_memo</code> (Week 60) for functions of <strong>one</strong> argument, an object that can be weakly referenced: it remembers each object&rsquo;s result in a <code>weakref.WeakKeyDictionary</code>, so the function runs once per object and the cache never keeps an object alive. Keep the function&rsquo;s name and docstring with <code>functools.wraps</code>, and give the wrapper a <code>cache_size()</code> function returning the number of cached results.</p></div><textarea class="pc-src pc-code" hidden>import functools
-import weakref
-
-def weak_memo(func):
-    ___</textarea><textarea class="pc-src pc-tests" hidden>def test_weak_memo():
-    &quot;a decorator with a weak cache&quot;
-    calls = []
-    @weak_memo
-    def area(shape):
-        &quot;Area of a shape.&quot;
-        calls.append(shape.name)
-        return shape.w * shape.h
-    class Shape:
-        def __init__(self, name, w, h):
-            self.name, self.w, self.h = name, w, h
-    a, b = Shape(&quot;a&quot;, 2, 3), Shape(&quot;b&quot;, 4, 5)
-    assert area(a) == 6 and area(a) == 6 and area(b) == 20 and calls == [&quot;a&quot;, &quot;b&quot;]
-    assert area.cache_size() == 2 and area.__name__ == &quot;area&quot; and area.__doc__ == &quot;Area of a shape.&quot;
-    del a
-    assert area.cache_size() == 1</textarea><textarea class="pc-src pc-solution" hidden>import functools
-import weakref
-
-def weak_memo(func):
-    cache = weakref.WeakKeyDictionary()
-
-    @functools.wraps(func)
-    def wrapper(obj):
-        if obj not in cache:
-            cache[obj] = func(obj)
-        return cache[obj]
-
-    wrapper.cache_size = lambda: len(cache)
-    return wrapper</textarea></div>
 <h2 id="forge-an-identity-map">Forge: an identity map</h2>
 <p>An <strong>identity map</strong> makes sure each record is represented by exactly <strong>one</strong> live object, so that a change made through one part of a program is seen by every other part holding that record. Write <code>Repository(loader)</code>:</p>
 <ul>
@@ -365,138 +278,8 @@ class Repository:
         state.update(vars(draft))
         self._versions[key] = self.version(key) + 1</textarea><template class="pc-src pc-hint">Keep a <code>WeakValueDictionary</code> from key to object, a <code>WeakKeyDictionary</code> from object to metadata, a plain dict of pins (key to <code>[obj, count]</code>, the list holding the strong reference) and a dict of versions. In <code>get</code>, register <code>weakref.finalize(obj, self.evicted.append, key)</code>: the finaliser refers to the list, not the object. In <code>edit</code>, the <code>@contextmanager</code> generator holds the live object in a local; after the <code>yield</code>, use <code>vars(live).clear()</code> and <code>vars(live).update(vars(draft))</code>.</template></div>
 <aside class="callout c-think"><div class="callout-t">Who owns what</div><p>Every part of today&rsquo;s repository is an answer to &ldquo;who keeps this alive?&rdquo;. The weak dictionary means the repository never decides an object&rsquo;s lifetime; the code using the object does. Pins are an explicit, counted decision to keep something. Metadata rides along in a weak side table, so it can&rsquo;t become the reason an object survives. And the edit works on a deep copy, so a half-finished change can&rsquo;t leak into the shared object: sharing is the point of an identity map, so changes to the shared object have to be all or nothing. When you design anything that holds references to other people&rsquo;s objects, ask the same question for each reference.</p></aside>
-<h2 id="forge-bonus-copy-on-write">Forge bonus: copy-on-write</h2>
-<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w062d6-forge2" data-points="30"><div class="pc-label"><span>Exercise</span><span class="pc-pts">30 points</span></div><div class="pc-title">Forge bonus: copy-on-write</div><div class="pc-prompt"><p>Copying a big list just in case is wasteful when most copies are never changed. <strong>Copy-on-write</strong> shares the data until someone writes. Write <code>CowList(items=())</code>:</p>
-<ul>
-<li>The items live in a shared <strong>buffer</strong> object that records how many <code>CowList</code>s own it. <code>CowList(items)</code> copies <code>items</code> into a new buffer (so the caller&rsquo;s list isn&rsquo;t shared).</li>
-<li><code>copy()</code> returns a new <code>CowList</code> sharing the <strong>same</strong> buffer, at no cost: no items are copied.</li>
-<li>Reads (<code>len</code>, indexing, iteration, <code>==</code> with a list or another <code>CowList</code>, <code>repr</code> as <code>CowList([1, 2])</code>) use the buffer directly.</li>
-<li>Writes (<code>append</code>, <code>extend</code>, item assignment, <code>pop(i=-1)</code>) first make sure this list is the buffer&rsquo;s <strong>only</strong> owner: if not, it copies the items into a new buffer of its own and adds one to its <code>copied</code> counter (which starts at 0). A sole owner writes in place.</li>
-<li><code>owners()</code> is the number of owners of this list&rsquo;s buffer, and <code>shares_with(other)</code> is True if two lists share a buffer.</li>
-<li>When a <code>CowList</code> is garbage collected, its buffer must lose an owner, so the remaining owner can write without copying. Use <code>weakref.finalize</code> (and <code>detach()</code> the old finaliser when a list moves to a new buffer).</li>
-</ul></div><textarea class="pc-src pc-code" hidden>import weakref
-
-class CowList:
-    def __init__(self, items=()):
-        ___</textarea><textarea class="pc-src pc-tests" hidden>def test_copy_on_write():
-    &quot;share until written&quot;
-    a = CowList([1, 2])
-    b = a.copy()
-    assert a.shares_with(b) and a.owners() == 2 and b == [1, 2] and a == b
-    a.append(3)
-    assert a == [1, 2, 3] and b == [1, 2] and a.copied == 1 and not a.shares_with(b)
-    assert a.owners() == 1 and b.owners() == 1
-    b.append(4)
-    assert b.copied == 0 and b == [1, 2, 4]
-    c = b.copy()
-    d = c.copy()
-    assert b.owners() == 3 and d.shares_with(b)
-    del c
-    assert b.owners() == 2
-    del d
-    b[0] = 9
-    assert b.copied == 0 and b[0] == 9 and len(b) == 3 and list(b) == [9, 2, 4]
-    e = b.copy()
-    assert e.pop() == 4 and e.copied == 1 and b == [9, 2, 4] and e == [9, 2]
-    assert repr(e) == &quot;CowList([9, 2])&quot;
-    e.extend([7, 8])
-    assert e.copied == 1 and e == [9, 2, 7, 8]
-
-def test_lifetimes():
-    &quot;owners follow object lifetimes&quot;
-    a = CowList([&quot;x&quot;])
-    copies = [a.copy() for _ in range(5)]
-    assert a.owners() == 6
-    copies.clear()
-    assert a.owners() == 1
-    b = a.copy()
-    b.append(&quot;y&quot;)
-    assert a.owners() == 1 and b.owners() == 1
-    del b
-    assert a.owners() == 1
-    a.append(&quot;z&quot;)
-    assert a.copied == 0
-    source = [&quot;s&quot;]
-    c = CowList(source)
-    source.append(&quot;t&quot;)
-    assert c == [&quot;s&quot;] and CowList([1]) != [2] and CowList([1]) == CowList([1])
-    import gc
-    f = a.copy()
-    f.me = f
-    del f
-    gc.collect()
-    assert a.owners() == 1</textarea><textarea class="pc-src pc-solution" hidden>import weakref
-
-class _Buffer:
-    def __init__(self, items):
-        self.items, self.owners = items, 1
-
-def _release(buffer):
-    buffer.owners -= 1
-
-class CowList:
-    def __init__(self, items=()):
-        self._attach(_Buffer(list(items)))
-        self.copied = 0
-
-    def _attach(self, buffer):
-        self._buffer = buffer
-        self._finalizer = weakref.finalize(self, _release, buffer)
-
-    def copy(self):
-        new = CowList.__new__(CowList)
-        self._buffer.owners += 1
-        new._attach(self._buffer)
-        new.copied = 0
-        return new
-
-    def _own(self):
-        if self._buffer.owners &gt; 1:
-            old = self._buffer
-            self._finalizer.detach()
-            old.owners -= 1
-            self._attach(_Buffer(list(old.items)))
-            self.copied += 1
-        return self._buffer.items
-
-    def shares_with(self, other):
-        return self._buffer is other._buffer
-
-    def owners(self):
-        return self._buffer.owners
-
-    def __len__(self):
-        return len(self._buffer.items)
-
-    def __getitem__(self, i):
-        return self._buffer.items[i]
-
-    def __iter__(self):
-        return iter(list(self._buffer.items))
-
-    def __eq__(self, other):
-        if isinstance(other, CowList):
-            return self._buffer.items == other._buffer.items
-        if isinstance(other, list):
-            return self._buffer.items == other
-        return NotImplemented
-
-    def __repr__(self):
-        return f&quot;CowList({self._buffer.items!r})&quot;
-
-    def append(self, item):
-        self._own().append(item)
-
-    def extend(self, items):
-        self._own().extend(items)
-
-    def __setitem__(self, i, value):
-        self._own()[i] = value
-
-    def pop(self, i=-1):
-        return self._own().pop(i)</textarea><template class="pc-src pc-hint">A small class <code>_Buffer</code> with <code>items</code> and <code>owners</code>, and a module-level function <code>_release(buffer)</code> that subtracts one owner. In a helper <code>_attach(buffer)</code>, store the buffer and <code>weakref.finalize(self, _release, buffer)</code>. When a write needs a private copy: <code>self._finalizer.detach()</code>, subtract the owner yourself, then <code>_attach</code> a new buffer.</template></div>
 <h2 id="weekly-quiz">Weekly quiz</h2>
-<div class="quiz" data-id="w062d6-weekly"><div class="pc-label"><span>Quiz</span><span>15 questions</span></div><script type="application/json">[{"type": "mc", "q": "What is a namespace in Python?", "answer": 1, "explain": "globals(), vars(obj), Cls.<code>__dict__</code>.", "options": ["A file", "A dictionary from names to objects", "A class", "A list of variables"]}, {"type": "mc", "q": "How are arguments passed to functions?", "answer": 1, "explain": "Mutating shows; rebinding doesn&rsquo;t.", "options": ["By copy", "By sharing: the parameter is a new name for the caller&rsquo;s object", "By reference to the caller&rsquo;s variable", "By value"]}, {"type": "mc", "q": "Why does a += [1] change a list that an alias also sees?", "answer": 1, "explain": "Immutable types fall back to a = a + [1].", "options": ["It doesn&rsquo;t", "list defines <code>__iadd__</code>, which extends the list in place", "Aliases are copies", "Assignment copies"]}, {"type": "mc", "q": "When should you use is?", "answer": 1, "explain": "Never for numbers or strings.", "options": ["For numbers", "For None, sentinels and checking for the same object", "For strings", "Always"]}, {"type": "mc", "q": "Why is (1, [2]) unhashable?", "answer": 1, "explain": "Immutability is shallow.", "options": ["Tuples are unhashable", "It contains a mutable list, so its value could change", "It&rsquo;s too short", "It isn&rsquo;t"]}, {"type": "mc", "q": "What does defining <code>__eq__</code> without <code>__hash__</code> do?", "answer": 1, "explain": "Python sets <code>__hash__</code> to None.", "options": ["Nothing", "Makes instances unhashable", "Uses id for both", "Raises"]}, {"type": "mc", "q": "When does CPython free an object outside any cycle?", "answer": 1, "explain": "Reference counting is immediate.", "options": ["At the next collection", "As soon as its reference count reaches zero", "At exit", "Never"]}, {"type": "mc", "q": "How does the cycle collector decide what&rsquo;s garbage?", "answer": 1, "explain": "Then it frees them.", "options": ["By age", "It subtracts references inside the tracked group; objects with none from outside, and not reachable from those that have, are garbage", "Randomly", "By size"]}, {"type": "mc", "q": "What&rsquo;s a typical Python memory leak?", "answer": 1, "explain": "Find who refers to it.", "options": ["A cycle", "Something still reachable that&rsquo;s no longer needed, like an unbounded cache", "An int", "A local variable"]}, {"type": "mc", "q": "What does a shallow copy share with the original?", "answer": 1, "explain": "A new container with the same items.", "options": ["Nothing", "The items inside it", "The outer container", "Everything"]}, {"type": "mc", "q": "What does deepcopy&rsquo;s memo do?", "answer": 1, "explain": "Register before copying the contents.", "options": ["Caches hashes", "Maps each original&rsquo;s id to its copy, preserving sharing and handling cycles", "Logs errors", "Speeds up ints"]}, {"type": "mc", "q": "What does a weak reference return when its object has died?", "answer": 1, "explain": "Check before use.", "options": ["The object", "None", "An error", "A copy"]}, {"type": "mc", "q": "Which weak container suits a side table of extra data about objects?", "answer": 1, "explain": "Keys are held weakly.", "options": ["WeakValueDictionary", "WeakKeyDictionary", "WeakSet", "dict"]}, {"type": "mc", "q": "Why use WeakMethod for a bound method?", "answer": 1, "explain": "WeakMethod holds the object and function weakly.", "options": ["Speed", "A bound method is a temporary object, so a plain weak reference to it dies at once", "Methods can&rsquo;t be called", "It&rsquo;s required"]}, {"type": "mc", "q": "What mustn&rsquo;t weakref.finalize&rsquo;s function and arguments refer to?", "answer": 1, "explain": "Otherwise the object can never die.", "options": ["Lists", "The object being watched", "Modules", "Numbers"]}]</script></div>
+<div class="quiz" data-id="w062d6-weekly"><div class="pc-label"><span>Quiz</span><span>5 questions</span></div><script type="application/json">[{"type": "mc", "q": "What is a namespace in Python?", "answer": 1, "explain": "globals(), vars(obj), Cls.<code>__dict__</code>.", "options": ["A file", "A dictionary from names to objects", "A class", "A list of variables"]}, {"type": "mc", "q": "How are arguments passed to functions?", "answer": 1, "explain": "Mutating shows; rebinding doesn&rsquo;t.", "options": ["By copy", "By sharing: the parameter is a new name for the caller&rsquo;s object", "By reference to the caller&rsquo;s variable", "By value"]}, {"type": "mc", "q": "Why does a += [1] change a list that an alias also sees?", "answer": 1, "explain": "Immutable types fall back to a = a + [1].", "options": ["It doesn&rsquo;t", "list defines <code>__iadd__</code>, which extends the list in place", "Aliases are copies", "Assignment copies"]}, {"type": "mc", "q": "When should you use is?", "answer": 1, "explain": "Never for numbers or strings.", "options": ["For numbers", "For None, sentinels and checking for the same object", "For strings", "Always"]}, {"type": "mc", "q": "Why is (1, [2]) unhashable?", "answer": 1, "explain": "Immutability is shallow.", "options": ["Tuples are unhashable", "It contains a mutable list, so its value could change", "It&rsquo;s too short", "It isn&rsquo;t"]}]</script></div>
 <h2 id="week-62-review">Week 62 review</h2>
 <p>Tick off each one honestly. If one feels shaky, go back and redo two exercises from that day.</p>
 <ul>
@@ -509,10 +292,14 @@ class CowList:
 </ul>
 <p>Tomorrow is a <strong>rest day</strong>. Next week: <strong>Attribute magic</strong>: descriptors, how properties work, <code>__getattr__</code>, metaclasses and class decorators.</p>
     </div>
-    <nav class="day-nav" aria-label="Day navigation"><a class="btn btn-quiet" href="w062d5.html">Previous day</a><button type="button" class="btn btn-quiet" id="save-progress" title="Progress is also saved automatically as you work">Save progress</button><button type="button" class="btn btn-run" id="mark-done">Mark today complete</button><a class="btn btn-step" href="w063d1.html">Next day</a></nav>
+    <section class="v2-finish" aria-label="Finish today">
+      <button type="button" class="v2-done" id="v2-done">Done for today</button>
+      <p class="v2-more-link">Want more? <a href="w062d6-more.html">More practice for this day</a>: 2 more exercises, more quiz questions and the Forge bonus.</p>
+      <nav class="v2-nav" aria-label="Other days"><a href="w062d5.html">Previous day</a><a href="w063d1.html">Next day: Descriptors</a></nav>
+    </section>
   </article>
 </div>
-<script type="application/json" id="day-data">{"id": "w062d6", "week": 62, "day": 6, "title": "Forge", "exercises": [{"id": "w062d6-mix_gc", "title": "Pausing the collector", "points": 10}, {"id": "w062d6-mix_memo", "title": "A memo that forgets", "points": 10}, {"id": "w062d6-forge", "title": "Forge: an identity map", "points": 50}, {"id": "w062d6-forge2", "title": "Forge bonus: copy-on-write", "points": 30}], "points": 100}</script>
+<script type="application/json" id="day-data">{"id": "w062d6", "week": 62, "day": 6, "title": "Forge", "core": ["w062d6-forge"], "extras": ["w062d6-mix_gc", "w062d6-mix_memo", "w062d6-forge2"]}</script>
 
 </main>
 <nav class="tabbar" aria-label="App">
@@ -533,6 +320,6 @@ class CowList:
     <button type="button" class="theme-btn" id="theme-btn" aria-label="Colour theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="theme-label">Auto</span></button>
   </nav>
 </footer>
-<script type="module" src="../assets/js/pages/day.js?v=e33dd2aedb"></script>
+<script type="module" src="../assets/js/pages/lesson.js?v=e131c68f0f"></script>
 </body>
 </html>

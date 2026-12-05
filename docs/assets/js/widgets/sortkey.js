@@ -1,6 +1,6 @@
 // Sort lab: a list, a key expression, and the result, with every item's key shown beside it.
-import { h } from "../site.js?v=e33dd2aedb";
-import { py } from "../runtime.js?v=e33dd2aedb";
+import { h } from "../site.js?v=e131c68f0f";
+import { py } from "../runtime.js?v=e131c68f0f";
 
 export default function sortkey(el, { items = '["banana", "Fig", "apple", "Cherry", "kiwi"]', key = "x.lower()", keys = ["x", "len(x)", "x.lower()", "x[-1]", "(len(x), x.lower())", "-len(x)"] } = {}) {
   const itIn = h("input", { class: "w-input", value: items, spellcheck: "false", style: "flex:1 1 280px", "aria-label": "Items" });

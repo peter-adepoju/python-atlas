@@ -1,6 +1,6 @@
 // The X-ray: steps through a program and draws names, frames and objects.
-import { h, svg, reducedMotion } from "./site.js?v=e33dd2aedb";
-import { settings } from "./settings.js?v=e33dd2aedb";
+import { h, svg, reducedMotion } from "./site.js?v=e131c68f0f";
+import { settings } from "./settings.js?v=e131c68f0f";
 
 export class XRay {
   constructor(parent, editor, { onClose } = {}) {

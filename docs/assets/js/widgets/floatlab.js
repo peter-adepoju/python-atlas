@@ -1,6 +1,6 @@
 // What a float really stores: the exact binary value behind a decimal you typed.
-import { h } from "../site.js?v=e33dd2aedb";
-import { py } from "../runtime.js?v=e33dd2aedb";
+import { h } from "../site.js?v=e131c68f0f";
+import { py } from "../runtime.js?v=e131c68f0f";
 
 export default function floatlab(el, { start = "0.1" } = {}) {
   const input = h("input", { class: "w-input", value: start, spellcheck: "false", style: "width:10em;font-size:1.1rem", "aria-label": "A decimal number" });

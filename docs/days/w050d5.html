@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="site-root" content="../">
-<meta name="site-version" content="e33dd2aedb">
+<meta name="site-version" content="e131c68f0f">
 <title>Week 50 Day 5: Topological sort | Python Atlas</title>
 <link rel="icon" href="../assets/img/icon.svg?v=e4efbcf1e7" type="image/svg+xml">
 <link rel="manifest" href="../manifest.webmanifest?v=482f5997e4">
@@ -18,11 +18,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="../assets/vendor/codemirror.css?v=e33dd2aedb">
-<link rel="stylesheet" href="../assets/css/site.css?v=e33dd2aedb">
+<link rel="stylesheet" href="../assets/vendor/codemirror.css?v=e131c68f0f">
+<link rel="stylesheet" href="../assets/css/site.css?v=e131c68f0f">
 <script>try { const s = JSON.parse(localStorage.getItem("atlas.settings") || "{}"), r = document.documentElement; if (s.theme && s.theme !== "auto") r.dataset.theme = s.theme; if (s.textSize) r.style.setProperty("--text-scale", s.textSize); if (s.codeSize) r.style.setProperty("--code-scale", s.codeSize); if (s.motion === "reduce") r.classList.add("reduce-motion"); } catch (e) {}</script>
-<script src="../assets/config.js?v=e33dd2aedb"></script>
-<script src="../assets/vendor/codemirror.js?v=e33dd2aedb" defer></script>
+<script src="../assets/config.js?v=e131c68f0f"></script>
+<script src="../assets/vendor/codemirror.js?v=e131c68f0f" defer></script>
 <meta name="description" content="Socks before shoes. Foundations before walls. Week 23 before Week 24. Whenever tasks depend on other tasks, you need an order that respects every...">
 <link rel="canonical" href="https://peter-adepoju.github.io/python-atlas/days/w050d5.html">
 <meta property="og:site_name" content="Python Atlas">
@@ -35,7 +35,7 @@
 <meta name="twitter:card" content="summary_large_image">
 
 </head>
-<body class="page-day">
+<body class="page-day v2 v2-lesson">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="../index.html" aria-label="Python Atlas home">
@@ -69,34 +69,20 @@
   </div>
 </header>
 <main id="main">
-<div class="day">
-  <aside class="day-rail" aria-label="Today's outline">
-    <div class="rail-inner">
-      <a class="rail-week" href="../map.html#week-50">Week 50: Graphs I</a>
-      <ol class="rail-toc"><li><a href="#warm-up" data-sec="warm-up">Warm-up</a></li><li><a href="#orders-that-respect-dependencies" data-sec="orders-that-respect-dependencies">Orders that respect dependencies</a></li><li><a href="#kahn-s-algorithm" data-sec="kahn-s-algorithm">Kahn’s algorithm</a></li><li><a href="#from-depth-first-search" data-sec="from-depth-first-search">From depth-first search</a></li><li><a href="#graphlib" data-sec="graphlib">graphlib</a></li><li><a href="#working-along-the-order" data-sec="working-along-the-order">Working along the order</a></li><li><a href="#practice" data-sec="practice">Practice</a></li><li><a href="#quiz" data-sec="quiz">Quiz</a></li><li><a href="#daily-challenge" data-sec="daily-challenge">Daily challenge</a></li><li><a href="#before-you-go" data-sec="before-you-go">Before you go</a></li></ol>
-      <div class="rail-meter"><div class="meter"><span id="day-meter"></span></div><span id="day-meter-label">0% done</span></div>
-      <a class="btn btn-quiet rail-colab" href="https://colab.research.google.com/github/peter-adepoju/python-atlas/blob/main/docs/notebooks/w050d5.ipynb" target="_blank" rel="noopener">Open notebook in Colab</a>
-    </div>
-  </aside>
-  <article class="day-main">
-    <header class="day-head">
-      <ol class="crumbs" aria-label="You are here"><li><a href="../map.html">Course map</a></li><li><a href="../map.html#phase-4">Phase 4: Data structures and algorithms</a></li><li><a href="../map.html#week-50">Week 50: Graphs I</a></li><li aria-current="page">Day 5 of 6</li></ol>
-      <p class="day-where"><span>Week 50, Day 5</span></p>
+<div class="v2-wrap">
+  <div class="v2-bar">
+    <span class="v2-where"><a href="../map.html#week-50">Week 50</a> · Day 5</span>
+    <button type="button" class="v2-contents" aria-expanded="false" aria-controls="v2-toc">Contents</button>
+    <span class="v2-progress" id="v2-progress" aria-live="polite"></span>
+  </div>
+  <nav class="v2-toc" id="v2-toc" hidden aria-label="On this page"><ol><li><a href="#warm-up">Warm-up</a></li><li><a href="#orders-that-respect-dependencies">Orders that respect dependencies</a></li><li><a href="#kahn-s-algorithm">Kahn’s algorithm</a></li><li><a href="#from-depth-first-search">From depth-first search</a></li><li><a href="#graphlib">graphlib</a></li><li><a href="#working-along-the-order">Working along the order</a></li><li><a href="#try-it">Try it</a></li><li><a href="#quiz">Quiz</a></li><li><a href="#before-you-go">Before you go</a></li></ol></nav>
+  <article class="v2-main">
+    <header class="v2-head">
       <h1>Topological sort</h1>
-      <div class="day-intro"><p>Socks before shoes. Foundations before walls. Week 23 before Week 24. Whenever tasks depend on other tasks, you need an order that respects every dependency, and when there are hundreds of them (packages to install, files to compile, courses to take, cells of a spreadsheet to recalculate) you need an algorithm. A <strong>topological order</strong> of a directed graph lists every vertex before everything it points to. It exists exactly when the graph has no cycle, and two short algorithms find it: one that repeatedly takes a task with nothing left to wait for, and one that reads it off Wednesday&rsquo;s DFS finish times. Today you&rsquo;ll write both, use Python&rsquo;s own <code>graphlib</code>, plan semesters, and find a project&rsquo;s critical path.</p></div>
-      <div class="day-cards">
-        <section class="day-goals">
-          <div class="card-head"><h2 class="mini">By the end of today you can</h2></div>
-          <ul class="goal-list"><li>Explain what a topological order is, and why one exists exactly for DAGs</li><li>Find a topological order with Kahn&rsquo;s algorithm, and detect a cycle when there&rsquo;s none</li><li>Find one with DFS by reversing finish order</li><li>Use graphlib.TopologicalSorter from the standard library</li><li>Use a topological order to compute levels, longest paths and a project&rsquo;s critical path</li></ul>
-        </section>
-        <section class="day-plan">
-          <div class="card-head"><h2 class="mini">Today's plan</h2><span class="card-total">2 h 55 min</span></div>
-          <div class="plan-bar" aria-hidden="true"><span class="plan-seg s0" style="flex:10" title="Warm-up: 10 min"></span><span class="plan-seg s1" style="flex:20" title="Orders that respect dependencies: 20 min"></span><span class="plan-seg s0" style="flex:25" title="Kahn&#x27;s algorithm: 25 min"></span><span class="plan-seg s1" style="flex:15" title="From depth-first search: 15 min"></span><span class="plan-seg s0" style="flex:15" title="graphlib: 15 min"></span><span class="plan-seg s1" style="flex:25" title="Working along the order: 25 min"></span><span class="plan-seg s0" style="flex:50" title="Practice: 50 min"></span><span class="plan-seg s1" style="flex:15" title="Quiz and daily challenge: 15 min"></span></div><button type="button" class="plan-toggle" aria-expanded="false" aria-controls="plan-list">8 parts. Show the plan</button><ol class="plan-list" id="plan-list"><li><span class="plan-at">0:00</span><span class="plan-what">Warm-up</span><span class="plan-min">10 min</span></li><li><span class="plan-at">0:10</span><span class="plan-what">Orders that respect dependencies</span><span class="plan-min">20 min</span></li><li><span class="plan-at">0:30</span><span class="plan-what">Kahn&rsquo;s algorithm</span><span class="plan-min">25 min</span></li><li><span class="plan-at">0:55</span><span class="plan-what">From depth-first search</span><span class="plan-min">15 min</span></li><li><span class="plan-at">1:10</span><span class="plan-what">graphlib</span><span class="plan-min">15 min</span></li><li><span class="plan-at">1:25</span><span class="plan-what">Working along the order</span><span class="plan-min">25 min</span></li><li><span class="plan-at">1:50</span><span class="plan-what">Practice</span><span class="plan-min">50 min</span></li><li><span class="plan-at">2:40</span><span class="plan-what">Quiz and daily challenge</span><span class="plan-min">15 min</span></li></ol>
-        </section>
-      </div>
-      <p class="day-links"><a href="https://colab.research.google.com/github/peter-adepoju/python-atlas/blob/main/docs/notebooks/w050d5.ipynb" target="_blank" rel="noopener">Open today's notebook in Google Colab</a> or <a href="../notebooks/w050d5.ipynb" download>download it</a>. Exercises today are worth 130 points.</p>
+      <p class="v2-intro">Socks before shoes.</p>
+      <p class="v2-facts">About 45 minutes · 2 exercises · 5 quiz questions</p>
     </header>
-    <div class="day-body">
+    <div class="day-body v2-body">
 <h2 id="warm-up">Warm-up</h2>
 <div class="pc pc-predict" data-kind="predict" data-id="w050d5-p1"><textarea class="pc-src pc-code" hidden>needs = {&quot;shoes&quot;: [&quot;socks&quot;, &quot;trousers&quot;], &quot;socks&quot;: [], &quot;trousers&quot;: [&quot;pants&quot;], &quot;pants&quot;: [], &quot;belt&quot;: [&quot;trousers&quot;]}
 
@@ -249,7 +235,7 @@ while end:
     end = via[end]
 print(earliest, &quot; -&gt; &quot;.join(reversed(path)))</textarea></div>
 <aside class="callout c-key"><div class="callout-t">Key idea</div><p>A topological order lists every vertex before everything it points to; it exists exactly when the graph is a DAG, and there are usually several. Kahn&rsquo;s algorithm counts in-degrees, repeatedly takes a vertex with none, and lowers its neighbours&rsquo; counts: O(V + E), and fewer than V vertices out means a cycle; a heap instead of a queue picks among ready vertices by a rule. Reversing DFS finish order also gives a topological order. <code>graphlib.TopologicalSorter</code> takes &ldquo;depends on&rdquo; sets, gives <code>static_order()</code> and rounds of ready tasks, and raises <code>CycleError</code>. Processing a DAG in topological order computes levels, longest paths and a project&rsquo;s critical path in one pass.</p></aside>
-<h2 id="practice">Practice</h2>
+<h2 id="try-it">Try it</h2>
 <div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w050d5-kahn" data-points="10"><div class="pc-label"><span>Exercise</span><span class="pc-pts">10 points</span></div><div class="pc-title">Kahn&rsquo;s algorithm</div><div class="pc-prompt"><p>Write <code>kahn(before)</code> for a graph given as &ldquo;u before v&rdquo; lists (every vertex is a key): a topological order, taking ready vertices <strong>in the order they become ready</strong> (start with the zero in-degree vertices in the dict&rsquo;s order), or raise <code>ValueError</code> if there&rsquo;s a cycle. Then <code>stuck(before)</code>: the sorted list of vertices that can never be done because of a cycle (those left with in-degree above 0).</p></div><textarea class="pc-src pc-code" hidden>from collections import deque
 
 def kahn(before):
@@ -307,185 +293,6 @@ def kahn(before):
 def stuck(before):
     _, indeg = _run(before)
     return sorted(v for v, d in indeg.items() if d &gt; 0)</textarea></div>
-<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w050d5-smallest" data-points="10"><div class="pc-label"><span>Exercise</span><span class="pc-pts">10 points</span></div><div class="pc-title">The alphabetically first order</div><div class="pc-prompt"><p>Write <code>first_order(needs)</code>, where <code>needs</code> maps each item to the list of items it needs (every item is a key): the topological order that is <strong>alphabetically smallest</strong>, taking the smallest ready item each time with <code>heapq</code>. Raise <code>ValueError</code> on a cycle. Then <code>unique_order(needs)</code>: whether there&rsquo;s <strong>only one</strong> topological order (true exactly when, at every step, just one item is ready).</p></div><textarea class="pc-src pc-code" hidden>import heapq
-
-def first_order(needs):
-    ___
-
-def unique_order(needs):
-    ___</textarea><textarea class="pc-src pc-tests" hidden>import itertools, random
-def all_orders(needs):
-    out = []
-    for p in itertools.permutations(needs):
-        pos = {v: i for i, v in enumerate(p)}
-        if all(pos[r] &lt; pos[v] for v in needs for r in needs[v]):
-            out.append(list(p))
-    return out
-def test_first():
-    &quot;smallest&quot;
-    needs = {&quot;shoes&quot;: [&quot;socks&quot;, &quot;trousers&quot;], &quot;socks&quot;: [], &quot;trousers&quot;: [&quot;pants&quot;], &quot;pants&quot;: [], &quot;belt&quot;: [&quot;trousers&quot;]}
-    assert first_order(needs) == [&quot;pants&quot;, &quot;socks&quot;, &quot;trousers&quot;, &quot;belt&quot;, &quot;shoes&quot;]
-    assert unique_order({&quot;c&quot;: [&quot;b&quot;], &quot;b&quot;: [&quot;a&quot;], &quot;a&quot;: []}) and not unique_order(needs)
-    try:
-        first_order({&quot;a&quot;: [&quot;b&quot;], &quot;b&quot;: [&quot;a&quot;]})
-        assert False
-    except ValueError:
-        pass
-    rng = random.Random(2)
-    for _ in range(80):
-        names = list(&quot;abcdef&quot;)[:rng.randint(1, 6)]
-        perm = rng.sample(names, len(names))
-        needs = {v: [] for v in names}
-        for i in range(len(perm)):
-            for j in range(i + 1, len(perm)):
-                if rng.random() &lt; 0.3:
-                    needs[perm[j]].append(perm[i])
-        orders = all_orders(needs)
-        assert first_order(needs) == min(orders) and unique_order(needs) == (len(orders) == 1)</textarea><textarea class="pc-src pc-solution" hidden>import heapq
-
-def _orders(needs):
-    after = {v: [] for v in needs}
-    indeg = {v: len(set(needs[v])) for v in needs}
-    for v, reqs in needs.items():
-        for r in set(reqs):
-            after[r].append(v)
-    ready = [v for v in needs if indeg[v] == 0]
-    heapq.heapify(ready)
-    order, unique = [], True
-    while ready:
-        if len(ready) &gt; 1:
-            unique = False
-        u = heapq.heappop(ready)
-        order.append(u)
-        for v in after[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                heapq.heappush(ready, v)
-    if len(order) &lt; len(needs):
-        raise ValueError(&quot;the graph has a cycle&quot;)
-    return order, unique
-
-def first_order(needs):
-    return _orders(needs)[0]
-
-def unique_order(needs):
-    return _orders(needs)[1]</textarea></div>
-<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w050d5-dfstopo" data-points="15"><div class="pc-label"><span>Exercise</span><span class="pc-pts">15 points</span></div><div class="pc-title">From finish times</div><div class="pc-prompt"><p>Write <code>dfs_topo(before)</code>: a topological order by reversing DFS finish order, with an explicit stack (the checks use a 20,000-vertex chain), raising <code>ValueError</code> with the cycle&rsquo;s vertices in the message if a grey vertex is met. Then <code>is_topological(order, before)</code>: whether <code>order</code> contains every vertex exactly once and respects every edge.</p></div><textarea class="pc-src pc-code" hidden>def dfs_topo(before):
-    ___
-
-def is_topological(order, before):
-    ___</textarea><textarea class="pc-src pc-tests" hidden>import random
-def test_dfs():
-    &quot;dfs order&quot;
-    before = {&quot;socks&quot;: [&quot;shoes&quot;], &quot;pants&quot;: [&quot;trousers&quot;], &quot;trousers&quot;: [&quot;shoes&quot;, &quot;belt&quot;], &quot;shoes&quot;: [], &quot;belt&quot;: []}
-    o = dfs_topo(before)
-    assert is_topological(o, before) and not is_topological([&quot;shoes&quot;] + o[:-1], before) and not is_topological(o[:-1], before)
-    try:
-        dfs_topo({1: [2], 2: [3], 3: [1]})
-        assert False
-    except ValueError:
-        pass
-    rng = random.Random(3)
-    for _ in range(100):
-        n = rng.randint(1, 9)
-        perm = rng.sample(range(n), n)
-        g = {v: [] for v in range(n)}
-        for i in range(n):
-            for j in range(i + 1, n):
-                if rng.random() &lt; 0.3:
-                    g[perm[i]].append(perm[j])
-        assert is_topological(dfs_topo(g), g)
-    chain = {i: [i + 1] for i in range(20_000)}
-    chain[20_000] = []
-    assert dfs_topo(chain)[:3] == [0, 1, 2]</textarea><textarea class="pc-src pc-solution" hidden>def dfs_topo(before):
-    WHITE, GREY, BLACK = 0, 1, 2
-    colour = {v: WHITE for v in before}
-    finished = []
-    for s in before:
-        if colour[s] != WHITE:
-            continue
-        colour[s] = GREY
-        stack = [(s, iter(before[s]))]
-        while stack:
-            v, it = stack[-1]
-            for w in it:
-                if colour[w] == GREY:
-                    cycle = [v for v, _ in stack]
-                    raise ValueError(f&quot;cycle through {cycle[cycle.index(w):]}&quot;)
-                if colour[w] == WHITE:
-                    colour[w] = GREY
-                    stack.append((w, iter(before[w])))
-                    break
-            else:
-                colour[v] = BLACK
-                finished.append(v)
-                stack.pop()
-    return finished[::-1]
-
-def is_topological(order, before):
-    if len(order) != len(before) or set(order) != set(before):
-        return False
-    pos = {v: i for i, v in enumerate(order)}
-    return all(pos[u] &lt; pos[v] for u in before for v in before[u])</textarea></div>
-<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w050d5-semesters" data-points="15"><div class="pc-label"><span>Exercise</span><span class="pc-pts">15 points</span></div><div class="pc-title">Planning semesters</div><div class="pc-prompt"><p>Courses have prerequisites: <code>prereqs</code> maps each course to the list of courses that must be passed <strong>before</strong> it (every course is a key). Write <code>semesters(prereqs)</code>: the fewest semesters needed if you can take any number of courses at once, and <code>plan(prereqs)</code>: a list of semesters, each a sorted list of courses, taking every course as early as possible. Use <code>graphlib.TopologicalSorter</code>, and let its <code>CycleError</code> become a <code>ValueError("impossible: ...")</code>. Then <code>plan_with_limit(prereqs, k)</code>: at most k courses a semester, greedily taking the ready courses with the <strong>longest chain of courses depending on them</strong> first (ties alphabetical).</p></div><textarea class="pc-src pc-code" hidden>from graphlib import TopologicalSorter, CycleError
-
-def semesters(prereqs):
-    ___
-
-def plan(prereqs):
-    ___
-
-def plan_with_limit(prereqs, k):
-    ___</textarea><textarea class="pc-src pc-tests" hidden>def valid(p, prereqs, k=None):
-    when = {c: i for i, sem in enumerate(p) for c in sem}
-    return sorted(when) == sorted(prereqs) and all(when[r] &lt; when[c] for c in prereqs for r in prereqs[c]) and (k is None or all(len(s) &lt;= k for s in p))
-def test_plan():
-    &quot;semesters&quot;
-    pre = {&quot;maths1&quot;: [], &quot;prog1&quot;: [], &quot;maths2&quot;: [&quot;maths1&quot;], &quot;prog2&quot;: [&quot;prog1&quot;], &quot;algo&quot;: [&quot;prog2&quot;, &quot;maths2&quot;], &quot;project&quot;: [&quot;algo&quot;], &quot;art&quot;: []}
-    assert semesters(pre) == 4 and plan(pre) == [[&quot;art&quot;, &quot;maths1&quot;, &quot;prog1&quot;], [&quot;maths2&quot;, &quot;prog2&quot;], [&quot;algo&quot;], [&quot;project&quot;]]
-    p = plan_with_limit(pre, 2)
-    assert valid(p, pre, 2) and len(p) == 4 and p[0] == [&quot;maths1&quot;, &quot;prog1&quot;]
-    assert valid(plan_with_limit(pre, 1), pre, 1) and len(plan_with_limit(pre, 1)) == 7
-    assert semesters({}) == 0 and plan({}) == []
-    try:
-        plan({&quot;a&quot;: [&quot;b&quot;], &quot;b&quot;: [&quot;a&quot;]})
-        assert False
-    except ValueError as e:
-        assert &quot;impossible&quot; in str(e)</textarea><textarea class="pc-src pc-solution" hidden>from graphlib import TopologicalSorter, CycleError
-
-def plan(prereqs):
-    ts = TopologicalSorter({c: set(r) for c, r in prereqs.items()})
-    try:
-        ts.prepare()
-    except CycleError as e:
-        raise ValueError(f&quot;impossible: a cycle among {e.args[1]}&quot;) from None
-    out = []
-    while ts.is_active():
-        ready = sorted(ts.get_ready())
-        out.append(ready)
-        ts.done(*ready)
-    return out
-
-def semesters(prereqs):
-    return len(plan(prereqs))
-
-def plan_with_limit(prereqs, k):
-    order = [c for sem in plan(prereqs) for c in sem]
-    after = {c: [] for c in prereqs}
-    for c, reqs in prereqs.items():
-        for r in reqs:
-            after[r].append(c)
-    chain = {}
-    for c in reversed(order):
-        chain[c] = 1 + max((chain[d] for d in after[c]), default=0)
-    done, out = set(), []
-    while len(done) &lt; len(prereqs):
-        ready = [c for c in prereqs if c not in done and all(r in done for r in prereqs[c])]
-        ready.sort(key=lambda c: (-chain[c], c))
-        sem = sorted(ready[:k])
-        out.append(sem)
-        done.update(sem)
-    return out</textarea></div>
 <div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w050d5-critical" data-points="15"><div class="pc-label"><span>Exercise</span><span class="pc-pts">15 points</span></div><div class="pc-title">The critical path</div><div class="pc-prompt"><p><code>tasks</code> maps each task to <code>(days, needs)</code>. Write <code>schedule(tasks)</code>: a dict from task to <code>(earliest_start, earliest_finish)</code>, processing tasks in topological order; <code>project_length(tasks)</code>; and <code>critical_path(tasks)</code>: the chain of tasks that sets the project&rsquo;s length, from first to last, choosing, where several needed tasks tie for the latest finish, the alphabetically first. Then <code>slack(tasks)</code>: a dict from task to how many days it could be delayed without delaying the project (0 on the critical path), from a second, backwards pass computing latest finish times.</p></div><textarea class="pc-src pc-code" hidden>from graphlib import TopologicalSorter
 
 def schedule(tasks):
@@ -553,250 +360,19 @@ def slack(tasks):
     for t in reversed(_order(tasks)):
         latest_finish[t] = min((latest_finish[a] - tasks[a][0] for a in after[t]), default=length)
     return {t: latest_finish[t] - s[t][1] for t in tasks}</textarea></div>
-<div class="pc pc-exercise pc-bughunt" data-kind="bughunt" data-id="w050d5-bug1" data-points="10"><div class="pc-label"><span>Bug hunt</span><span class="pc-pts">10 points</span></div><div class="pc-title">Ready too soon</div><div class="pc-prompt"><p>This Kahn&rsquo;s algorithm queues a vertex as soon as <strong>any</strong> edge into it is processed, instead of when its last requirement is done, so &ldquo;shoes&rdquo; comes out before &ldquo;trousers&rdquo;, and twice: this prints <code>['socks', 'pants', 'shoes', 'trousers', 'shoes', 'belt']</code>. Queue a vertex only when its in-degree reaches 0, so it prints <code>['socks', 'pants', 'trousers', 'shoes', 'belt']</code>.</p></div><textarea class="pc-src pc-code" hidden>from collections import deque
-
-before = {&quot;socks&quot;: [&quot;shoes&quot;], &quot;pants&quot;: [&quot;trousers&quot;], &quot;trousers&quot;: [&quot;shoes&quot;, &quot;belt&quot;], &quot;shoes&quot;: [], &quot;belt&quot;: []}
-indeg = {v: 0 for v in before}
-for u in before:
-    for v in before[u]:
-        indeg[v] += 1
-ready = deque(v for v in before if indeg[v] == 0)
-order = []
-while ready:
-    u = ready.popleft()
-    order.append(u)
-    for v in before[u]:
-        indeg[v] -= 1
-        ready.append(v)
-print(order)</textarea><textarea class="pc-src pc-tests" hidden>def test_output():
-    &quot;only when free&quot;
-    expect_output(&quot;[&#x27;socks&#x27;, &#x27;pants&#x27;, &#x27;trousers&#x27;, &#x27;shoes&#x27;, &#x27;belt&#x27;]&quot;)</textarea><textarea class="pc-src pc-solution" hidden>from collections import deque
-
-before = {&quot;socks&quot;: [&quot;shoes&quot;], &quot;pants&quot;: [&quot;trousers&quot;], &quot;trousers&quot;: [&quot;shoes&quot;, &quot;belt&quot;], &quot;shoes&quot;: [], &quot;belt&quot;: []}
-indeg = {v: 0 for v in before}
-for u in before:
-    for v in before[u]:
-        indeg[v] += 1
-ready = deque(v for v in before if indeg[v] == 0)
-order = []
-while ready:
-    u = ready.popleft()
-    order.append(u)
-    for v in before[u]:
-        indeg[v] -= 1
-        if indeg[v] == 0:
-            ready.append(v)
-print(order)</textarea></div>
-<div class="pc pc-exercise pc-bughunt" data-kind="bughunt" data-id="w050d5-bug2" data-points="10"><div class="pc-label"><span>Bug hunt</span><span class="pc-pts">10 points</span></div><div class="pc-title">A cycle that goes unnoticed</div><div class="pc-prompt"><p>This Kahn&rsquo;s algorithm returns whatever it managed to order, so for a graph with a cycle it quietly returns a <strong>partial</strong> order, leaving out the stuck tasks: this prints <code>['d']</code>. Check that every vertex came out and raise <code>ValueError</code> otherwise, so it prints <code>cycle</code>.</p></div><textarea class="pc-src pc-code" hidden>from collections import deque
-
-def kahn(before):
-    indeg = {v: 0 for v in before}
-    for u in before:
-        for v in before[u]:
-            indeg[v] += 1
-    ready = deque(v for v in before if indeg[v] == 0)
-    order = []
-    while ready:
-        u = ready.popleft()
-        order.append(u)
-        for v in before[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                ready.append(v)
-    return order
-
-try:
-    print(kahn({&quot;a&quot;: [&quot;b&quot;], &quot;b&quot;: [&quot;a&quot;], &quot;d&quot;: [&quot;a&quot;]}))
-except ValueError:
-    print(&quot;cycle&quot;)</textarea><textarea class="pc-src pc-tests" hidden>def test_output():
-    &quot;check the count&quot;
-    expect_output(&quot;cycle&quot;)</textarea><textarea class="pc-src pc-solution" hidden>from collections import deque
-
-def kahn(before):
-    indeg = {v: 0 for v in before}
-    for u in before:
-        for v in before[u]:
-            indeg[v] += 1
-    ready = deque(v for v in before if indeg[v] == 0)
-    order = []
-    while ready:
-        u = ready.popleft()
-        order.append(u)
-        for v in before[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                ready.append(v)
-    if len(order) &lt; len(before):
-        raise ValueError(&quot;the graph has a cycle&quot;)
-    return order
-
-try:
-    print(kahn({&quot;a&quot;: [&quot;b&quot;], &quot;b&quot;: [&quot;a&quot;], &quot;d&quot;: [&quot;a&quot;]}))
-except ValueError:
-    print(&quot;cycle&quot;)</textarea></div>
-<div class="pc pc-exercise pc-bughunt" data-kind="bughunt" data-id="w050d5-bug3" data-points="10"><div class="pc-label"><span>Bug hunt</span><span class="pc-pts">10 points</span></div><div class="pc-title">Discovery isn&rsquo;t finishing</div><div class="pc-prompt"><p>This DFS-based sort records each vertex when it&rsquo;s <strong>discovered</strong> and uses that order, which isn&rsquo;t a topological order: &ldquo;c&rdquo; ends up before &ldquo;b&rdquo;, although b → c. This prints <code>['a', 'c', 'b']</code>. Record vertices when they <strong>finish</strong>, then reverse, so it prints <code>['a', 'b', 'c']</code>.</p></div><textarea class="pc-src pc-code" hidden>before = {&quot;a&quot;: [&quot;c&quot;, &quot;b&quot;], &quot;b&quot;: [&quot;c&quot;], &quot;c&quot;: []}
-seen, order = set(), []
-
-def visit(v):
-    seen.add(v)
-    order.append(v)
-    for w in before[v]:
-        if w not in seen:
-            visit(w)
-
-for v in before:
-    if v not in seen:
-        visit(v)
-print(order)</textarea><textarea class="pc-src pc-tests" hidden>def test_output():
-    &quot;finish order, reversed&quot;
-    expect_output(&quot;[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]&quot;)</textarea><textarea class="pc-src pc-solution" hidden>before = {&quot;a&quot;: [&quot;c&quot;, &quot;b&quot;], &quot;b&quot;: [&quot;c&quot;], &quot;c&quot;: []}
-seen, order = set(), []
-
-def visit(v):
-    seen.add(v)
-    for w in before[v]:
-        if w not in seen:
-            visit(w)
-    order.append(v)
-
-for v in before:
-    if v not in seen:
-        visit(v)
-print(order[::-1])</textarea></div>
-<div class="parsons" data-id="w050d5-pz1"><div class="pc-label"><span>Puzzle</span></div><div class="pc-title">Kahn&rsquo;s algorithm</div><div class="pc-prompt"><p>Arrange the lines into Kahn&rsquo;s algorithm. One line is a trap.</p></div><script type="application/json">{"lines": ["def kahn(before):", "    indeg = {v: 0 for v in before}", "    for u in before:", "        for v in before[u]:", "            indeg[v] += 1", "    ready = deque(v for v in before if indeg[v] == 0)", "    order = []", "    while ready:", "        u = ready.popleft()", "        order.append(u)", "        for v in before[u]:", "            indeg[v] -= 1", "            if indeg[v] == 0:", "                ready.append(v)", "    return order"], "distractors": ["        indeg[u] -= 1"]}</script></div>
-<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w050d5-trace" data-points="10"><div class="pc-label"><span>Exercise</span><span class="pc-pts">10 points</span></div><div class="pc-title">Predict them</div><div class="pc-prompt"></div><textarea class="pc-src pc-code" hidden># Edges (u before v): a -&gt; b, a -&gt; c, b -&gt; d, c -&gt; d, d -&gt; e.
-
-p = ___   # the in-degree of d
-q = ___   # the vertices with in-degree 0 at the start, as a list
-r = ___   # the number of different topological orders
-s = ___   # the fewest rounds if everything ready happens at once
-t = ___   # True or False: adding the edge e -&gt; a still allows a topological order</textarea><textarea class="pc-src pc-tests" hidden>def test_values():
-    &quot;each&quot;
-    assert p == 2 and q == [&quot;a&quot;] and r == 2, &quot;p, q and r&quot;
-    assert s == 4 and t is False, &quot;s and t&quot;</textarea><textarea class="pc-src pc-solution" hidden># Edges (u before v): a -&gt; b, a -&gt; c, b -&gt; d, c -&gt; d, d -&gt; e.
-
-p = 2
-q = [&quot;a&quot;]
-r = 2
-s = 4
-t = False</textarea></div>
 <h2 id="quiz">Quiz</h2>
-<div class="quiz" data-id="w050d5-quiz"><div class="pc-label"><span>Quiz</span><span>10 questions</span></div><script type="application/json">[{"type": "mc", "q": "What is a topological order?", "answer": 1, "explain": "u before v for every edge u -&gt; v.", "options": ["Vertices sorted by name", "An order where every edge points forwards", "BFS order", "Vertices by degree"]}, {"type": "mc", "q": "When does a directed graph have a topological order?", "answer": 1, "explain": "A cycle would need a vertex before itself.", "options": ["Always", "Exactly when it has no cycle (a DAG)", "When it&rsquo;s connected", "When it&rsquo;s a tree"]}, {"type": "mc", "q": "&ldquo;Shoes need socks&rdquo; is which edge, for a topological order?", "answer": 1, "explain": "The edge points from what comes first.", "options": ["shoes -&gt; socks", "socks -&gt; shoes", "Both", "Neither"]}, {"type": "mc", "q": "In Kahn&rsquo;s algorithm, when does a vertex become ready?", "answer": 1, "explain": "Everything it needs is done.", "options": ["When it&rsquo;s first seen", "When its in-degree drops to 0", "At the start", "When all vertices are seen"]}, {"type": "mc", "q": "How does Kahn&rsquo;s algorithm detect a cycle?", "answer": 1, "explain": "The rest are waiting on each other.", "options": ["It crashes", "Fewer than V vertices come out", "A vertex is seen twice", "It can&rsquo;t"]}, {"type": "mc", "q": "How do you get the alphabetically smallest topological order?", "answer": 1, "explain": "Always take the smallest ready vertex.", "options": ["Sort the result", "Use a heap of ready vertices instead of a queue", "DFS", "Reverse the order"]}, {"type": "mc", "q": "How does DFS give a topological order?", "answer": 1, "explain": "Everything reachable from a vertex finishes before it.", "options": ["Discovery order", "Reversed finish order", "BFS levels", "Sorted by degree"]}, {"type": "mc", "q": "What does graphlib.TopologicalSorter expect for each node?", "answer": 1, "explain": "The &lsquo;needs&rsquo; direction.", "options": ["Its successors", "The nodes it depends on (its predecessors)", "Its weight", "Its level"]}, {"type": "mc", "q": "What is a project&rsquo;s critical path?", "answer": 1, "explain": "Delay one of them and the project is late.", "options": ["The shortest chain", "The chain of tasks that sets the project&rsquo;s length", "Any path", "The first task"]}, {"type": "output", "q": "What does this print?", "answer": "['a', 'b', 'c']", "explain": "Each node comes after what it depends on.", "code": "from graphlib import TopologicalSorter\nprint(list(TopologicalSorter({\"b\": {\"a\"}, \"c\": {\"b\"}}).static_order()))"}]</script></div>
-<h2 id="daily-challenge">Daily challenge</h2>
-<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w050d5-challenge" data-points="25"><div class="pc-label"><span>Exercise</span><span class="pc-pts">25 points</span></div><div class="pc-title">Challenge: a small build tool</div><div class="pc-prompt"><p>Build tools (like <code>make</code>) keep a list of rules, &ldquo;this target is built from these inputs&rdquo;, and rebuild only what&rsquo;s affected when something changes. Write:</p>
-<ul>
-<li><code>parse_rules(text)</code>: lines <code>target: input input ...</code> (an input may be another target or a source file; blank lines and <code>#</code> comments ignored); return a dict from target to its list of inputs. Raise <code>ValueError</code> mentioning the line number for a line without <code>:</code> or with an empty target, or a target defined twice.</li>
-<li><code>build_order(rules)</code>: every target in an order where each comes after any target among its inputs; among targets ready at the same time, alphabetical (a heap). Raise <code>ValueError</code> naming the targets in a cycle (sorted), found as those never ready.</li>
-<li><code>affected(rules, changed)</code>: given a set of changed <strong>files</strong> (sources or targets), the targets that need rebuilding, in build order: every target with a changed input, and, in turn, everything built from those.</li>
-</ul>
-<p>The checks use a 2,000-target chain.</p></div><textarea class="pc-src pc-code" hidden>import heapq
-
-def parse_rules(text):
-    ___
-
-def build_order(rules):
-    ___
-
-def affected(rules, changed):
-    ___</textarea><textarea class="pc-src pc-tests" hidden>RULES = &quot;&quot;&quot;# a small website
-site: index.html about.html style.css
-index.html: index.md header.html
-about.html: about.md header.html
-header.html: header.md
-style.css: style.scss
-&quot;&quot;&quot;
-def test_parse():
-    &quot;rules&quot;
-    r = parse_rules(RULES)
-    assert r[&quot;site&quot;] == [&quot;index.html&quot;, &quot;about.html&quot;, &quot;style.css&quot;] and r[&quot;header.html&quot;] == [&quot;header.md&quot;] and len(r) == 5
-    for bad in [&quot;no colon here&quot;, &quot;: x&quot;, &quot;a: b\na: c&quot;]:
-        try:
-            parse_rules(bad)
-            assert False, bad
-        except ValueError as e:
-            assert &quot;line&quot; in str(e)
-def test_order():
-    &quot;build order&quot;
-    r = parse_rules(RULES)
-    assert build_order(r) == [&quot;header.html&quot;, &quot;about.html&quot;, &quot;index.html&quot;, &quot;style.css&quot;, &quot;site&quot;]
-    try:
-        build_order({&quot;a&quot;: [&quot;b&quot;], &quot;b&quot;: [&quot;c&quot;], &quot;c&quot;: [&quot;a&quot;], &quot;d&quot;: [&quot;a&quot;]})
-        assert False
-    except ValueError as e:
-        assert &quot;a&quot; in str(e) and &quot;b&quot; in str(e) and &quot;c&quot; in str(e)
-    assert affected(r, {&quot;header.md&quot;}) == [&quot;header.html&quot;, &quot;about.html&quot;, &quot;index.html&quot;, &quot;site&quot;]
-    assert affected(r, {&quot;style.scss&quot;}) == [&quot;style.css&quot;, &quot;site&quot;] and affected(r, {&quot;nothing.txt&quot;}) == []
-    assert affected(r, {&quot;index.html&quot;}) == [&quot;site&quot;]
-def test_chain():
-    &quot;long chains&quot;
-    rules = {f&quot;t{i}&quot;: [f&quot;t{i + 1}&quot;] for i in range(2000)}
-    rules[&quot;t2000&quot;] = [&quot;src&quot;]
-    order = build_order(rules)
-    assert order[0] == &quot;t2000&quot; and order[-1] == &quot;t0&quot;
-    assert len(affected(rules, {&quot;src&quot;})) == 2001</textarea><textarea class="pc-src pc-solution" hidden>import heapq
-from collections import deque
-
-def parse_rules(text):
-    rules = {}
-    for number, raw in enumerate(text.splitlines(), start=1):
-        line = raw.strip()
-        if not line or line.startswith(&quot;#&quot;):
-            continue
-        if &quot;:&quot; not in line:
-            raise ValueError(f&quot;line {number}: expected &#x27;target: inputs&#x27;&quot;)
-        target, _, rest = line.partition(&quot;:&quot;)
-        target = target.strip()
-        if not target:
-            raise ValueError(f&quot;line {number}: the target is missing&quot;)
-        if target in rules:
-            raise ValueError(f&quot;line {number}: {target} is defined twice&quot;)
-        rules[target] = rest.split()
-    return rules
-
-def _users(rules):
-    users = {t: [] for t in rules}
-    for t, inputs in rules.items():
-        for i in inputs:
-            if i in rules:
-                users[i].append(t)
-    return users
-
-def build_order(rules):
-    users = _users(rules)
-    waiting = {t: sum(1 for i in set(rules[t]) if i in rules) for t in rules}
-    ready = [t for t in rules if waiting[t] == 0]
-    heapq.heapify(ready)
-    order = []
-    while ready:
-        t = heapq.heappop(ready)
-        order.append(t)
-        for u in users[t]:
-            waiting[u] -= 1
-            if waiting[u] == 0:
-                heapq.heappush(ready, u)
-    if len(order) &lt; len(rules):
-        stuck = sorted(t for t in rules if waiting[t] &gt; 0)
-        raise ValueError(f&quot;a cycle among {stuck}&quot;)
-    return order
-
-def affected(rules, changed):
-    users = _users(rules)
-    hit = {t for t, inputs in rules.items() if any(i in changed for i in inputs)}
-    queue = deque(hit)
-    while queue:
-        t = queue.popleft()
-        for u in users[t]:
-            if u not in hit:
-                hit.add(u)
-                queue.append(u)
-    return [t for t in build_order(rules) if t in hit]</textarea><template class="pc-src pc-hint">Turn the rules into &ldquo;u before v&rdquo; edges only between targets: for each target t and each input i that is itself a target, i must be built before t. For <code>affected</code>, start with the targets that have a changed file among their inputs, spread to everything that has an affected target among its inputs (a BFS over the reversed edges), then list the affected targets in build order.</template></div>
+<div class="quiz" data-id="w050d5-quiz"><div class="pc-label"><span>Quiz</span><span>5 questions</span></div><script type="application/json">[{"type": "mc", "q": "What is a topological order?", "answer": 1, "explain": "u before v for every edge u -&gt; v.", "options": ["Vertices sorted by name", "An order where every edge points forwards", "BFS order", "Vertices by degree"]}, {"type": "mc", "q": "When does a directed graph have a topological order?", "answer": 1, "explain": "A cycle would need a vertex before itself.", "options": ["Always", "Exactly when it has no cycle (a DAG)", "When it&rsquo;s connected", "When it&rsquo;s a tree"]}, {"type": "mc", "q": "&ldquo;Shoes need socks&rdquo; is which edge, for a topological order?", "answer": 1, "explain": "The edge points from what comes first.", "options": ["shoes -&gt; socks", "socks -&gt; shoes", "Both", "Neither"]}, {"type": "mc", "q": "In Kahn&rsquo;s algorithm, when does a vertex become ready?", "answer": 1, "explain": "Everything it needs is done.", "options": ["When it&rsquo;s first seen", "When its in-degree drops to 0", "At the start", "When all vertices are seen"]}, {"type": "mc", "q": "How does Kahn&rsquo;s algorithm detect a cycle?", "answer": 1, "explain": "The rest are waiting on each other.", "options": ["It crashes", "Fewer than V vertices come out", "A vertex is seen twice", "It can&rsquo;t"]}]</script></div>
 <h2 id="before-you-go">Before you go</h2>
 <p>Write down five things you do every morning and which must come before which, then find two different valid orders. Tomorrow is the Forge: a transport network planner that uses this whole week.</p>
     </div>
-    <nav class="day-nav" aria-label="Day navigation"><a class="btn btn-quiet" href="w050d4.html">Previous day</a><button type="button" class="btn btn-quiet" id="save-progress" title="Progress is also saved automatically as you work">Save progress</button><button type="button" class="btn btn-run" id="mark-done">Mark today complete</button><a class="btn btn-step" href="w050d6.html">Next day</a></nav>
+    <section class="v2-finish" aria-label="Finish today">
+      <button type="button" class="v2-done" id="v2-done">Done for today</button>
+      <p class="v2-more-link">Want more? <a href="w050d5-more.html">More practice for this day</a>: 7 more exercises, a puzzle, more quiz questions and a challenge.</p>
+      <nav class="v2-nav" aria-label="Other days"><a href="w050d4.html">Previous day</a><a href="w050d6.html">Next day: Forge</a></nav>
+    </section>
   </article>
 </div>
-<script type="application/json" id="day-data">{"id": "w050d5", "week": 50, "day": 5, "title": "Topological sort", "exercises": [{"id": "w050d5-kahn", "title": "Kahn's algorithm", "points": 10}, {"id": "w050d5-smallest", "title": "The alphabetically first order", "points": 10}, {"id": "w050d5-dfstopo", "title": "From finish times", "points": 15}, {"id": "w050d5-semesters", "title": "Planning semesters", "points": 15}, {"id": "w050d5-critical", "title": "The critical path", "points": 15}, {"id": "w050d5-bug1", "title": "Ready too soon", "points": 10}, {"id": "w050d5-bug2", "title": "A cycle that goes unnoticed", "points": 10}, {"id": "w050d5-bug3", "title": "Discovery isn't finishing", "points": 10}, {"id": "w050d5-trace", "title": "Predict them", "points": 10}, {"id": "w050d5-challenge", "title": "Challenge: a small build tool", "points": 25}], "points": 130}</script>
+<script type="application/json" id="day-data">{"id": "w050d5", "week": 50, "day": 5, "title": "Topological sort", "core": ["w050d5-kahn", "w050d5-critical"], "extras": ["w050d5-smallest", "w050d5-dfstopo", "w050d5-semesters", "w050d5-trace", "w050d5-bug1", "w050d5-bug2", "w050d5-bug3", "w050d5-challenge"]}</script>
 
 </main>
 <nav class="tabbar" aria-label="App">
@@ -817,6 +393,6 @@ def affected(rules, changed):
     <button type="button" class="theme-btn" id="theme-btn" aria-label="Colour theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="theme-label">Auto</span></button>
   </nav>
 </footer>
-<script type="module" src="../assets/js/pages/day.js?v=e33dd2aedb"></script>
+<script type="module" src="../assets/js/pages/lesson.js?v=e131c68f0f"></script>
 </body>
 </html>

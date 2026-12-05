@@ -77,7 +77,7 @@ export class PyConsole {
     this.runBtn = btn("Run", "btn-run", () => this.run(), "Run (Ctrl+Enter)");
     const bar = h("div", { class: "pc-bar" }, this.runBtn);
     bar.append(btn("X-ray", "btn-quiet", () => this.xray(), "Step through line by line and see memory"));
-    if (this.tests) bar.append(this.checkBtn = btn("Check my answer", "btn-check", () => this.check()));
+    if (this.tests) bar.append(this.checkBtn = btn("Check", "btn-check", () => this.check()));
     bar.append(btn("Reset", "btn-quiet", () => this.reset(), "Go back to the starting code"));
     this.stopBtn = btn("Stop", "btn-stop", () => stop("stopped"));
     this.stopBtn.hidden = true;
@@ -90,11 +90,10 @@ export class PyConsole {
       const more = h("details", { class: "pc-more" }, h("summary", { class: "btn btn-quiet" }, "More"), menu);
       const keep = [];
       for (const b of [...bar.children]) {
-        if (b === this.checkBtn || b === this.stopBtn || (b === this.runBtn && !this.checkBtn)) keep.push(b);
+        if (b === this.checkBtn || b === this.stopBtn || b === this.hintBtn || (b === this.runBtn && !this.checkBtn)) keep.push(b);
         else { b.className = "pc-menuitem"; b.setAttribute("role", "menuitem"); menu.append(b); }
       }
       menu.addEventListener("click", () => { more.open = false; });
-      if (this.checkBtn) this.checkBtn.textContent = "Check";
       bar.replaceChildren(...keep, more);
     }
     bar.append(this.status);
