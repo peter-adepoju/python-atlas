@@ -1,7 +1,7 @@
 // Where to continue: the first lesson that's ready and not yet complete. The home page button,
 // the "Continue learning" menu item and the course map all use this, so they always agree.
-import { SITE } from "./site.js?v=e131c68f0f";
-import { progress } from "./progress.js?v=e131c68f0f";
+import { SITE } from "./site.js?v=b515c5e82e";
+import { progress } from "./progress.js?v=b515c5e82e";
 
 let coursePromise = null;
 export function loadCourse() {

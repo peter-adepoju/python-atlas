@@ -1,6 +1,6 @@
 // Build an f-string format spec with controls and see Python's exact output, padding made visible.
-import { h } from "../site.js?v=e131c68f0f";
-import { py } from "../runtime.js?v=e131c68f0f";
+import { h } from "../site.js?v=b515c5e82e";
+import { py } from "../runtime.js?v=b515c5e82e";
 
 export default function fstringlab(el, { value = "3.14159", name = "pi" } = {}) {
   const vIn = h("input", { class: "w-input", value, spellcheck: "false", style: "width:9em", "aria-label": "Value" });
