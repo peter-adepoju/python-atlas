@@ -1,12 +1,12 @@
 // The shorter lesson (prototype): a 45-minute core page and a separate, optional "More practice" page.
-import "./common.js?v=1b0b517624";
-import { $, $$, h, pageData, toast, SITE } from "../site.js?v=1b0b517624";
-import { mountConsoles } from "../console.js?v=1b0b517624";
-import { mountQuizzes, mountParsons } from "../quiz.js?v=1b0b517624";
-import { mountWidgets } from "../widgets/index.js?v=1b0b517624";
-import { progress } from "../progress.js?v=1b0b517624";
-import { ensure } from "../runtime.js?v=1b0b517624";
-import { noteEditor, exportButtons } from "../notes.js?v=1b0b517624";
+import "./common.js?v=8772368c03";
+import { $, $$, h, pageData, toast, SITE } from "../site.js?v=8772368c03";
+import { mountConsoles } from "../console.js?v=8772368c03";
+import { mountQuizzes, mountParsons } from "../quiz.js?v=8772368c03";
+import { mountWidgets } from "../widgets/index.js?v=8772368c03";
+import { progress } from "../progress.js?v=8772368c03";
+import { ensure } from "../runtime.js?v=8772368c03";
+import { noteEditor, exportButtons } from "../notes.js?v=8772368c03";
 
 const data = pageData("day-data");
 const solved = (id) => !!(progress.get("ex:" + id) || {}).solved;

@@ -1,12 +1,12 @@
 // Runs on every page: account link, streak, review badge and the tutor.
-import { SITE, $, h } from "../site.js?v=1b0b517624";
-import { displayName, firstName, avatar } from "../user.js?v=1b0b517624";
-import { progress, getClient, onAuth, onSync, signOut } from "../progress.js?v=1b0b517624";
-import { mountTutor } from "../tutor.js?v=1b0b517624";
-import { settings, update as updateSettings, onSettings } from "../settings.js?v=1b0b517624";
-import { initSearch } from "../search.js?v=1b0b517624";
-import { initInstall, install, onInstallable } from "../install.js?v=1b0b517624";
-import { loadCourse, nextDay } from "../resume.js?v=1b0b517624";
+import { SITE, $, h } from "../site.js?v=8772368c03";
+import { displayName, firstName, avatar } from "../user.js?v=8772368c03";
+import { progress, getClient, onAuth, onSync, signOut } from "../progress.js?v=8772368c03";
+import { mountTutor } from "../tutor.js?v=8772368c03";
+import { settings, update as updateSettings, onSettings } from "../settings.js?v=8772368c03";
+import { initSearch } from "../search.js?v=8772368c03";
+import { initInstall, install, onInstallable } from "../install.js?v=8772368c03";
+import { loadCourse, nextDay } from "../resume.js?v=8772368c03";
 
 let closeMenu = () => {};
 document.addEventListener("click", (e) => { const slot = document.getElementById("account-slot"); if (slot && !slot.contains(e.target)) closeMenu(); });

@@ -1,7 +1,7 @@
-import "./common.js?v=1b0b517624";
-import { $, h, pageData, reducedMotion, SITE } from "../site.js?v=1b0b517624";
-import { progress } from "../progress.js?v=1b0b517624";
-import { loadCourse, nextDay } from "../resume.js?v=1b0b517624";
+import "./common.js?v=8772368c03";
+import { $, h, pageData, reducedMotion, SITE } from "../site.js?v=8772368c03";
+import { progress } from "../progress.js?v=8772368c03";
+import { loadCourse, nextDay } from "../resume.js?v=8772368c03";
 
 // ---------- hero: a recorded trace replayed with the yellow pointer
 const trace = pageData("hero-trace");
