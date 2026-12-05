@@ -1,12 +1,12 @@
 // The shorter lesson (prototype): a 45-minute core page and a separate, optional "More practice" page.
-import "./common.js?v=8772368c03";
-import { $, $$, h, pageData, toast, SITE } from "../site.js?v=8772368c03";
-import { mountConsoles } from "../console.js?v=8772368c03";
-import { mountQuizzes, mountParsons } from "../quiz.js?v=8772368c03";
-import { mountWidgets } from "../widgets/index.js?v=8772368c03";
-import { progress } from "../progress.js?v=8772368c03";
-import { ensure } from "../runtime.js?v=8772368c03";
-import { noteEditor, exportButtons } from "../notes.js?v=8772368c03";
+import "./common.js?v=5ee3bddbdc";
+import { $, $$, h, pageData, toast, SITE } from "../site.js?v=5ee3bddbdc";
+import { mountConsoles } from "../console.js?v=5ee3bddbdc";
+import { mountQuizzes, mountParsons } from "../quiz.js?v=5ee3bddbdc";
+import { mountWidgets } from "../widgets/index.js?v=5ee3bddbdc";
+import { progress } from "../progress.js?v=5ee3bddbdc";
+import { ensure } from "../runtime.js?v=5ee3bddbdc";
+import { noteEditor, exportButtons } from "../notes.js?v=5ee3bddbdc";
 
 const data = pageData("day-data");
 const solved = (id) => !!(progress.get("ex:" + id) || {}).solved;
@@ -50,6 +50,49 @@ function start() {
   });
 }
 
+// The notes panel's width, in pixels: dragged on its left edge, kept between lessons.
+const NOTES_MIN = 320;
+const notesMax = () => Math.max(NOTES_MIN, window.innerWidth - 360);
+function setWidth(px, keep = true) {
+  const w = Math.round(Math.min(notesMax(), Math.max(NOTES_MIN, px)));
+  document.documentElement.style.setProperty("--nb-w", w + "px");
+  if (keep) { try { localStorage.setItem("atlas.notes.width", String(w)); } catch { /* storage blocked */ } }
+  return w;
+}
+function resizeHandle() {
+  const handle = h("button", { type: "button", class: "nb-resize", role: "separator", "aria-orientation": "vertical",
+    "aria-label": "Resize notes (drag, or use the arrow keys; double-click to reset)", title: "Drag to resize" });
+  const now = () => handle.parentElement.getBoundingClientRect().width;
+  handle.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    document.body.classList.add("nb-resizing");
+    const move = (ev) => setWidth(window.innerWidth - ev.clientX);
+    const up = () => {
+      document.body.classList.remove("nb-resizing");
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      handle.removeEventListener("pointercancel", up);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
+  });
+  handle.addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 120 : 40;
+    if (e.key === "ArrowLeft") { e.preventDefault(); setWidth(now() + step); }
+    if (e.key === "ArrowRight") { e.preventDefault(); setWidth(now() - step); }
+  });
+  handle.addEventListener("dblclick", () => {
+    document.documentElement.style.removeProperty("--nb-w");
+    try { localStorage.removeItem("atlas.notes.width"); } catch { /* storage blocked */ }
+  });
+  // A width kept from a wider window still leaves room for the lesson.
+  window.addEventListener("resize", () => { if (document.documentElement.style.getPropertyValue("--nb-w")) setWidth(now(), false); });
+  return handle;
+}
+
 // Notes: a panel beside the lesson (a full-screen sheet on a phone), with the same note as the notebook.
 function notesPanel() {
   const btn = $(".v2-notes");
@@ -64,6 +107,7 @@ function notesPanel() {
         h("div", { class: "nb-drawer-head" }, h("strong", {}, "Your notes"),
           h("a", { href: `${SITE.root}notebook.html#${data.id}`, class: "nb-drawer-all" }, "Notebook"), close),
         host, h("div", { class: "nb-drawer-foot" }, ...exportButtons(() => editor, info)));
+      panel.prepend(resizeHandle());
       document.body.append(panel);
       panel.addEventListener("keydown", (e) => { if (e.key === "Escape") show(false); });
       try { editor = await noteEditor(host, { ...info, compact: true }); }
@@ -78,6 +122,7 @@ function notesPanel() {
     if (!open && editor) { editor.save(); btn.focus(); }
   };
   btn.addEventListener("click", () => show(!(panel && !panel.hidden)));
+  try { const w = +localStorage.getItem("atlas.notes.width"); if (w) setWidth(w, false); } catch { /* storage blocked */ }
   // Keep the panel open from one lesson to the next on a wide screen, if it was left open.
   try { if (localStorage.getItem("atlas.notes.open") && matchMedia("(min-width: 1180px)").matches) show(true, false); } catch { /* storage blocked */ }
 }

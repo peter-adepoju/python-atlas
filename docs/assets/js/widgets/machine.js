@@ -1,5 +1,5 @@
 // A toy computer: memory, a processor and the fetch–decode–execute cycle.
-import { h, svg, reducedMotion } from "../site.js?v=8772368c03";
+import { h, svg, reducedMotion } from "../site.js?v=5ee3bddbdc";
 
 const PROGRAMS = {
   add: {
