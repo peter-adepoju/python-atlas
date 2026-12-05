@@ -1,5 +1,5 @@
 // Caesar cipher: the alphabet and its shifted copy, letter by letter, plus a live encryption.
-import { h } from "../site.js?v=e131c68f0f";
+import { h } from "../site.js?v=b515c5e82e";
 
 const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 

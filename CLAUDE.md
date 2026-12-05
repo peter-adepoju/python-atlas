@@ -14,11 +14,10 @@ Week numbers in cross-references: Phase 2 runs Week 14 (method) to 26 (exam): 15
 
 ## Shorter lessons (December 2026)
 
-A friend's feedback: days were too long (median 180 planned minutes) and the page too busy. Peter chose a core lesson of about 45 minutes plus a separate optional "More practice" page, a quieter UI, and one optional weekly "Prefer video?" link (no embedded videos). After a prototype of Week 29 Day 2 was approved, every day moved to this layout (5 December 2026). How it works (details in `course/AUTHORING.md`, "The lesson and More practice"):
+A friend's feedback: days were too long (median 180 planned minutes) and the page too busy. Peter chose a core lesson of about 45 minutes plus a separate optional "More practice" page, a quieter UI and no videos (a weekly video link was tried, then removed at Peter's request). After a prototype of Week 29 Day 2 was approved, every day moved to this layout (5 December 2026). How it works (details in `course/AUTHORING.md`, "The lesson and More practice"):
 
 - `build.py`: `choose_core` picks the core exercises (first and last main exercise plus a bug hunt within the time budget; the Forge on Forge days; the timed set on timed days; exams and mock loops stay whole), `split_day` splits the Markdown, `build_day` writes `days/<id>.html` and `days/<id>-more.html` with templates `lesson.html` and `more.html` and script `static/js/pages/lesson.js`. `core=yes` on exercises and `core=N` on a quiz override the choice. The lesson shows an estimated time (`lesson_minutes`); most days come out at 35 to 55 minutes.
 - The second half of a split quiz gets `offset=N`, so its saved answers and review cards keep the keys `qa:<id>#i` and `srs:<id>#i`; the review cards are identical to before the split.
-- `course/videos.py`: `WEEKLY` maps a week number to an optional lecture link (title, source, url, note), shown on the More practice pages of that week. Only link free material, credit the source, and check the link works. So far only Week 29 has one.
 - Buttons: an exercise shows **Check** and **Hint**, everything else is under **More**. Write lesson text to match.
 - `docs/preview/` only holds redirects from the prototype's links.
 

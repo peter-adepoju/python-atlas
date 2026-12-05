@@ -714,7 +714,6 @@ def join_words(bits):
 def build_day(w, d, course, path, prev_d, next_d):
     """Write days/<id>.html (the lesson) and, if there are extras, days/<id>-more.html. Returns
     (review cards, notebook, search entry)."""
-    from videos import WEEKLY
     meta, text = load_day(path)
     mode, lesson_md, more_md, counts = split_day(text)
     kinds = {kw["id"]: m.group(1) for m in BLOCK_RE.finditer(text) if m.group(1) in ("exercise", "bughunt")
@@ -748,7 +747,6 @@ def build_day(w, d, course, path, prev_d, next_d):
         + (["more quiz questions"] if counts["quiz"] else []) + (["the Forge bonus" if d["forge"] else "a challenge"] if counts["challenge"] else [])
 
     colab = f"https://colab.research.google.com/github/{REPO}/blob/{BRANCH}/docs/notebooks/{d['id']}.ipynb"
-    video = WEEKLY.get(w["week"])
     data = {"id": d["id"], "week": w["week"], "day": d["day"], "title": d["title"],
             "core": [x["id"] for x in lesson_day.exercises], "extras": [x["id"] for x in more_day.exercises]}
     where = f'<a href="../map.html#week-{w["week"]}">Week {w["week"]}</a> · Day {d["day"]}'
@@ -774,13 +772,8 @@ def build_day(w, d, course, path, prev_d, next_d):
     (OUT / "days" / f"{d['id']}.html").write_text(page(title, lesson_html, depth=1, path=f"days/{d['id']}.html",
                                                        desc=plain(meta.get("intro", "")), scripts=script, page_class="page-day v2 v2-lesson"))
     if has_more:
-        video_html = ""
-        if video:
-            video_html = (f'<aside class="v2-video"><p class="v2-video-q">Prefer video?</p>'
-                          f'<p><a href="{esc(video["url"])}" target="_blank" rel="noopener">{esc(video["title"])}</a> '
-                          f'({esc(video["source"])}). {md_inline(video["note"])}</p></aside>')
         more_html = template("more.html")
-        for key, v in {"where": where, "title": esc(d["title"]), "id": d["id"], "body": more_body, "video": video_html,
+        for key, v in {"where": where, "title": esc(d["title"]), "id": d["id"], "body": more_body,
                        "colab": colab, "notebook": f"../notebooks/{d['id']}.ipynb", "data": json.dumps(data)}.items():
             more_html = more_html.replace("{{" + key + "}}", v)
         (OUT / "days" / f"{d['id']}-more.html").write_text(page(f"More practice: {d['title']}", more_html, depth=1,
