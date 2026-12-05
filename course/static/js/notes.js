@@ -68,6 +68,10 @@ const ICONS = {
   code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
   block: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10l-2 2 2 2M12 14h5"/>',
   clear: '<path d="M6 5h12M12 5l-3 14M4 20l16-16"/>',
+  left: '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>',
+  center: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',
+  right: '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>',
+  justify: '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
   highlight: '<path d="M14.5 4.5l5 5L11 18H6v-5z"/><path d="M12 7l5 5"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico">${ICONS[name]}</svg>`;
@@ -189,6 +193,35 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
     menu.style.top = r.bottom + 6 + "px";
     menu.style.left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left)) + "px";
   }
+  // Alignment: one button showing the current alignment, with a menu of the four.
+  const ALIGNS = [["left", "Left", false], ["center", "Centre", "center"], ["right", "Right", "right"], ["justify", "Justified", "justify"]];
+  const alignBtn = btn("align", "Alignment", () => pickAlign(), icon("left") + '<span class="nb-caret" aria-hidden="true">▾</span>');
+  alignBtn.classList.add("nb-tool-wide");
+  alignBtn.setAttribute("aria-haspopup", "true");
+  function pickAlign() {
+    const open = $(".nb-align-menu");
+    if (open) { open.remove(); return; }
+    const cur = quill.getFormat().align || false;
+    const done = (val) => {
+      menu.remove();
+      document.removeEventListener("mousedown", away, true);
+      if (val !== null) { quill.focus(); quill.format("align", val, "user"); refresh(); } else quill.focus();
+    };
+    const item = ([key, name, val]) => {
+      const b = h("button", { type: "button", class: "nb-tool" + (cur === val ? " is-on" : ""), title: name, "aria-label": "Align " + name.toLowerCase(),
+        role: "menuitemradio", "aria-checked": String(cur === val), html: icon(key), onclick: () => done(val) });
+      b.addEventListener("mousedown", (e) => e.preventDefault());
+      return b;
+    };
+    const menu = h("div", { class: "nb-hl-menu nb-align-menu", role: "menu", "aria-label": "Alignment" }, ...ALIGNS.map(item));
+    menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); done(null); } });
+    const away = (e) => { if (!menu.contains(e.target) && !alignBtn.contains(e.target)) done(null); };
+    document.addEventListener("mousedown", away, true);
+    document.body.append(menu);
+    const r = alignBtn.getBoundingClientRect();
+    menu.style.top = r.bottom + 6 + "px";
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left)) + "px";
+  }
   bar.append(
     btn("undo", "Undo (Ctrl+Z)", () => quill.history.undo()), btn("redo", "Redo (Ctrl+Y)", () => quill.history.redo()), sep(),
     style, sep(),
@@ -198,7 +231,7 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
     hlButton, hlPick, sep(),
     btn("bullet", "Bulleted list", toggle("list", "bullet")), btn("ordered", "Numbered list", toggle("list", "ordered")),
     btn("check", "Checklist", () => { const l = quill.getFormat().list; quill.format("list", l === "checked" || l === "unchecked" ? false : "unchecked", "user"); refresh(); }),
-    btn("quote", "Quote", toggle("blockquote")), sep(),
+    btn("quote", "Quote", toggle("blockquote")), alignBtn, sep(),
     btn("code", "Inline code", toggle("code")), btn("block", "Python code block", () => { const on = quill.getFormat()["code-block"]; quill.format("code-block", on ? false : "python", "user"); refresh(); }),
     btn("formula", "Maths (LaTeX)", () => addFormula(), '<span class="nb-fx">∑</span>'), sep(),
     btn("clear", "Clear formatting", () => { const r = quill.getSelection(true); if (r) quill.removeFormat(r.index, Math.max(1, r.length), "user"); refresh(); }),
@@ -216,8 +249,24 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
     }
     style.value = f.header ? String(f.header) : "";
     hlButton.dataset.colour = typeof f.highlight === "string" ? f.highlight : hlColour;
+    const a = (ALIGNS.find(([, , val]) => val === (f.align || false)) || ALIGNS[0])[0];
+    if (alignBtn.dataset.align !== a) { alignBtn.dataset.align = a; alignBtn.innerHTML = icon(a) + '<span class="nb-caret" aria-hidden="true">▾</span>'; }
   }
   quill.on("selection-change", refresh);
+  // Pasted web pages carry their own alignment (the lesson's line numbers are right-aligned): drop it, but keep a note's own.
+  const ALIGN_OF = { center: "center", right: "right", end: "right", justify: "justify" };
+  quill.clipboard.addMatcher(Node.ELEMENT_NODE, (node, delta) => {
+    const pasted = node.style && ALIGN_OF[node.style.textAlign];
+    if (!pasted || /\bql-align-/.test(node.className)) return delta;
+    for (const op of delta.ops) {
+      if (op.attributes && op.attributes.align === pasted) {
+        delete op.attributes.align;
+        if (!Object.keys(op.attributes).length) delete op.attributes;
+      }
+    }
+    return delta;
+  });
+  quill.on("text-change", () => { if (quill.hasFocus()) refresh(); });
 
   async function addLink() {
     const r = quill.getSelection(true);

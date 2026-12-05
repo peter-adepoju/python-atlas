@@ -1,9 +1,9 @@
 // Code consoles: editable Python with Run, X-ray, Check and a real-feeling terminal.
-import { h, $, $$, toast } from "./site.js?v=6ad2ba0d9c";
-import { py, onStatus, stop } from "./runtime.js?v=6ad2ba0d9c";
-import { makeEditor } from "./editor.js?v=6ad2ba0d9c";
-import { XRay } from "./xray.js?v=6ad2ba0d9c";
-import { progress } from "./progress.js?v=6ad2ba0d9c";
+import { h, $, $$, toast } from "./site.js?v=6ffc4dbaf5";
+import { py, onStatus, stop } from "./runtime.js?v=6ffc4dbaf5";
+import { makeEditor } from "./editor.js?v=6ffc4dbaf5";
+import { XRay } from "./xray.js?v=6ffc4dbaf5";
+import { progress } from "./progress.js?v=6ffc4dbaf5";
 
 const norm = (s) => String(s).split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
 
