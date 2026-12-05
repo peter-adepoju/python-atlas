@@ -1,6 +1,6 @@
 // How a call's arguments are matched to a function's parameters.
-import { h } from "../site.js?v=1b0b517624";
-import { py } from "../runtime.js?v=1b0b517624";
+import { h } from "../site.js?v=8772368c03";
+import { py } from "../runtime.js?v=8772368c03";
 
 export default function callbind(el, { params = 'name, greeting="Hello"', args = '"Ada"', tries = [] } = {}) {
   const ip = h("input", { class: "w-input", value: params, spellcheck: "false", style: "flex:1 1 220px", "aria-label": "Parameters" });

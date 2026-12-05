@@ -1,7 +1,7 @@
 // "Get the app": installs Python Atlas on a phone or computer as an app (a Progressive Web App).
 // Android and desktop Chrome/Edge show their own install prompt; iPhone and iPad need Safari's
 // Share menu, so for those we show the steps.
-import { h, SITE } from "./site.js?v=1b0b517624";
+import { h, SITE } from "./site.js?v=8772368c03";
 
 let deferred = null;
 const listeners = new Set();
