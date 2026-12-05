@@ -20,7 +20,8 @@ self.addEventListener("activate", (e) => {
 async function networkFirst(req) {
   const cache = await caches.open(SITE);
   try {
-    const res = await fetch(req);
+    // Ask the server whether the page changed, rather than taking the browser's copy (GitHub Pages lets it keep one for 10 minutes).
+    const res = await fetch(req.url, { cache: "no-cache", credentials: "same-origin" });
     if (res.ok) cache.put(req, res.clone());
     return res;
   } catch {
