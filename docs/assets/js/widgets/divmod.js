@@ -1,5 +1,5 @@
 // // and %: sharing things into groups, and the number line for negatives.
-import { h, svg } from "../site.js?v=97b2d34bb1";
+import { h, svg } from "../site.js?v=e33dd2aedb";
 
 const fd = (a, b) => Math.floor(a / b);
 const md = (a, b) => a - b * Math.floor(a / b);
