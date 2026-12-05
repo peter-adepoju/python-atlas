@@ -1,7 +1,7 @@
 // Nested data explorer: draws nested lists and dictionaries as a tree. Click any part to see
 // the expression that reaches it, and its value.
-import { h } from "../site.js?v=8772368c03";
-import { py } from "../runtime.js?v=8772368c03";
+import { h } from "../site.js?v=5ee3bddbdc";
+import { py } from "../runtime.js?v=5ee3bddbdc";
 
 const SAMPLE = `{
     "name": "Python Atlas",

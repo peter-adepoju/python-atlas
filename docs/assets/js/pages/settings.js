@@ -1,7 +1,7 @@
-import "./common.js?v=8772368c03";
-import { $, h, toast } from "../site.js?v=8772368c03";
-import { settings, update, reset, onSettings, DEFAULTS } from "../settings.js?v=8772368c03";
-import { mountConsoles } from "../console.js?v=8772368c03";
+import "./common.js?v=5ee3bddbdc";
+import { $, h, toast } from "../site.js?v=5ee3bddbdc";
+import { settings, update, reset, onSettings, DEFAULTS } from "../settings.js?v=5ee3bddbdc";
+import { mountConsoles } from "../console.js?v=5ee3bddbdc";
 
 const GROUPS = [
   ["Appearance", [

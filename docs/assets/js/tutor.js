@@ -1,7 +1,7 @@
 // The tutor: a chat panel that knows which lesson you're on and what your code is doing.
-import { h, $, SITE, pageData, escapeHtml } from "./site.js?v=8772368c03";
-import { getClient, progress } from "./progress.js?v=8772368c03";
-import { settings, onSettings } from "./settings.js?v=8772368c03";
+import { h, $, SITE, pageData, escapeHtml } from "./site.js?v=5ee3bddbdc";
+import { getClient, progress } from "./progress.js?v=5ee3bddbdc";
+import { settings, onSettings } from "./settings.js?v=5ee3bddbdc";
 
 let panel, log, field, pending = null;
 const history = [];

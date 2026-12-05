@@ -1,7 +1,7 @@
-import "./common.js?v=8772368c03";
-import { $, h, SITE } from "../site.js?v=8772368c03";
-import { progress } from "../progress.js?v=8772368c03";
-import { renderQuestion } from "../quiz.js?v=8772368c03";
+import "./common.js?v=5ee3bddbdc";
+import { $, h, SITE } from "../site.js?v=5ee3bddbdc";
+import { progress } from "../progress.js?v=5ee3bddbdc";
+import { renderQuestion } from "../quiz.js?v=5ee3bddbdc";
 
 const cards = await (await fetch(SITE.root + "assets/data/cards.json")).json();
 const byId = new Map(cards.map((c) => [c.id, c]));

@@ -1,5 +1,5 @@
 // Eight switches: the same bits read as a number, as binary and as a character.
-import { h } from "../site.js?v=8772368c03";
+import { h } from "../site.js?v=5ee3bddbdc";
 
 export default function bits(el, { start = 65 } = {}) {
   let value = start;

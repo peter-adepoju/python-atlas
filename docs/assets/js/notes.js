@@ -4,8 +4,8 @@
 //
 // The editor is Quill (BSD-3-Clause), maths is KaTeX (MIT), code colours are highlight.js (BSD-3-Clause),
 // and the PDF is drawn with html2canvas and jsPDF (both MIT). They are loaded only when notes are opened.
-import { SITE, h, $, $$, toast } from "./site.js?v=8772368c03";
-import { progress, onSync } from "./progress.js?v=8772368c03";
+import { SITE, h, $, $$, toast } from "./site.js?v=5ee3bddbdc";
+import { progress, onSync } from "./progress.js?v=5ee3bddbdc";
 
 const VENDOR = () => SITE.root + "assets/vendor/notes/";
 const noteKey = (id) => "note:" + id;
