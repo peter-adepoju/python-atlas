@@ -1,5 +1,5 @@
 // One shared Python runtime for the whole page, living in a Web Worker.
-import { SITE } from "./site.js?v=5ee3bddbdc";
+import { SITE } from "./site.js?v=76b8e0636b";
 
 const listeners = new Set();
 let worker = null;

@@ -4,8 +4,8 @@
 //
 // The editor is Quill (BSD-3-Clause), maths is KaTeX (MIT), code colours are highlight.js (BSD-3-Clause),
 // and the PDF is drawn with html2canvas and jsPDF (both MIT). They are loaded only when notes are opened.
-import { SITE, h, $, $$, toast } from "./site.js?v=5ee3bddbdc";
-import { progress, onSync } from "./progress.js?v=5ee3bddbdc";
+import { SITE, h, $, $$, toast } from "./site.js?v=76b8e0636b";
+import { progress, onSync } from "./progress.js?v=76b8e0636b";
 
 const VENDOR = () => SITE.root + "assets/vendor/notes/";
 const noteKey = (id) => "note:" + id;
@@ -44,7 +44,18 @@ const loadPdf = () => Promise.all([asset(v("jspdf.umd.min.js")), asset(v("html2c
 // ------------------------------------------------------------ the editor
 
 const FORMATS = ["bold", "italic", "underline", "strike", "link", "code", "header", "list", "blockquote",
-  "code-block", "code-token", "formula", "align", "indent"];
+  "code-block", "code-token", "formula", "align", "indent", "highlight"];
+
+// Highlighter colours. A highlight is stored as a class (hl-yellow), so pasted text can't bring its own backgrounds.
+const HIGHLIGHTS = [["yellow", "Yellow"], ["green", "Green"], ["blue", "Blue"], ["pink", "Pink"], ["orange", "Orange"]];
+let highlightReady = false;
+function registerHighlight(Quill) {
+  if (highlightReady) return;
+  const P = Quill.import("parchment");
+  Quill.register(new P.ClassAttributor("highlight", "hl", { scope: P.Scope.INLINE, whitelist: HIGHLIGHTS.map(([k]) => k) }), true);
+  highlightReady = true;
+}
+const lastHighlight = () => { try { const c = localStorage.getItem("atlas.notes.hl"); if (HIGHLIGHTS.some(([k]) => k === c)) return c; } catch { /* storage blocked */ } return "yellow"; };
 
 const ICONS = {
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
@@ -57,6 +68,7 @@ const ICONS = {
   code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
   block: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10l-2 2 2 2M12 14h5"/>',
   clear: '<path d="M6 5h12M12 5l-3 14M4 20l16-16"/>',
+  highlight: '<path d="M14.5 4.5l5 5L11 18H6v-5z"/><path d="M12 7l5 5"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico">${ICONS[name]}</svg>`;
 
@@ -101,6 +113,7 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
   host.replaceChildren(h("p", { class: "nb-loading" }, "Opening your notes…"));
   await loadEditor();
   const Quill = window.Quill;
+  registerHighlight(Quill);
   const bar = h("div", { class: "nb-toolbar", role: "toolbar", "aria-label": "Formatting" });
   const editorEl = h("div", { class: "nb-editor" });
   const head = h("header", { class: "nb-sheet-head" }, h("p", { class: "nb-sheet-where" }, where), h("h2", { class: "nb-sheet-title" }, title));
@@ -139,12 +152,50 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
     h("option", { value: "2" }, "Heading 2"), h("option", { value: "3" }, "Heading 3"));
   style.addEventListener("change", () => { quill.focus(); quill.format("header", style.value ? +style.value : false, "user"); });
   const sep = () => h("span", { class: "nb-sep", "aria-hidden": "true" });
+  // Highlighter: the button uses the last colour (or removes a highlight); the arrow beside it picks a colour.
+  let hlColour = lastHighlight();
+  const highlight = (colour) => {
+    const r = quill.getSelection(true);
+    if (!r) return;
+    const cur = quill.getFormat(r).highlight;
+    const val = colour === undefined ? (cur ? false : hlColour) : colour;
+    if (val) { hlColour = val; try { localStorage.setItem("atlas.notes.hl", val); } catch { /* storage blocked */ } }
+    if (r.length) quill.formatText(r.index, r.length, "highlight", val, "user");
+    else quill.format("highlight", val, "user");
+    refresh();
+  };
+  const hlButton = btn("highlight", "Highlight (Ctrl+Shift+H)", () => highlight(),
+    icon("highlight") + '<span class="nb-hl-bar" aria-hidden="true"></span>');
+  const hlPick = btn("hlpick", "Highlight colour", () => pickHighlight(), '<span class="nb-caret" aria-hidden="true">▾</span>');
+  hlPick.classList.add("nb-tool-narrow");
+  hlPick.setAttribute("aria-haspopup", "true");
+  function pickHighlight() {
+    const open = $(".nb-hl-menu");
+    if (open) { open.remove(); return; }
+    const done = (colour) => { menu.remove(); document.removeEventListener("mousedown", away, true); if (colour !== null) highlight(colour); quill.focus(); };
+    const swatch = ([key, name]) => {
+      const b = h("button", { type: "button", class: `nb-hl-swatch hl-${key}`, title: name, "aria-label": name + " highlight", onclick: () => done(key) });
+      b.addEventListener("mousedown", (e) => e.preventDefault());
+      return b;
+    };
+    const none = h("button", { type: "button", class: "nb-hl-none", onclick: () => done(false) }, "No highlight");
+    none.addEventListener("mousedown", (e) => e.preventDefault());
+    const menu = h("div", { class: "nb-hl-menu", role: "menu", "aria-label": "Highlight colour" }, ...HIGHLIGHTS.map(swatch), none);
+    menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); done(null); } });
+    const away = (e) => { if (!menu.contains(e.target) && e.target !== hlPick && !hlPick.contains(e.target)) done(null); };
+    document.addEventListener("mousedown", away, true);
+    document.body.append(menu);
+    const r = hlButton.getBoundingClientRect();
+    menu.style.top = r.bottom + 6 + "px";
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left)) + "px";
+  }
   bar.append(
     btn("undo", "Undo (Ctrl+Z)", () => quill.history.undo()), btn("redo", "Redo (Ctrl+Y)", () => quill.history.redo()), sep(),
     style, sep(),
     btn("bold", "Bold (Ctrl+B)", toggle("bold"), "<b>B</b>"), btn("italic", "Italic (Ctrl+I)", toggle("italic"), "<i>I</i>"),
     btn("underline", "Underline (Ctrl+U)", toggle("underline"), "<u>U</u>"), btn("strike", "Strikethrough", toggle("strike"), "<s>S</s>"),
-    btn("link", "Link", () => addLink()), sep(),
+    btn("link", "Link", () => addLink()),
+    hlButton, hlPick, sep(),
     btn("bullet", "Bulleted list", toggle("list", "bullet")), btn("ordered", "Numbered list", toggle("list", "ordered")),
     btn("check", "Checklist", () => { const l = quill.getFormat().list; quill.format("list", l === "checked" || l === "unchecked" ? false : "unchecked", "user"); refresh(); }),
     btn("quote", "Quote", toggle("blockquote")), sep(),
@@ -159,11 +210,12 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
       const t = b.dataset.tool;
       const on = t === "bullet" ? f.list === "bullet" : t === "ordered" ? f.list === "ordered"
         : t === "check" ? f.list === "checked" || f.list === "unchecked" : t === "block" ? !!f["code-block"]
-          : t === "quote" ? !!f.blockquote : ["bold", "italic", "underline", "strike", "code", "link"].includes(t) ? !!f[t] : false;
+          : t === "quote" ? !!f.blockquote : ["bold", "italic", "underline", "strike", "code", "link", "highlight"].includes(t) ? !!f[t] : false;
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", String(on));
     }
     style.value = f.header ? String(f.header) : "";
+    hlButton.dataset.colour = typeof f.highlight === "string" ? f.highlight : hlColour;
   }
   quill.on("selection-change", refresh);
 
@@ -208,6 +260,7 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
     const list = kb.bindings[key];
     if (list && list.length) list.unshift(list.pop()); // before Quill's own bindings
   };
+  kb.addBinding({ key: "H", shortKey: true, shiftKey: true }, () => { highlight(); return false; });
   const lineText = (index) => {
     const [line, offset] = quill.getLine(index);
     const start = index - offset;
