@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="site-root" content="../">
+<meta name="site-version" content="e131c68f0f">
+<title>More practice: Rust extensions with PyO3 | Python Atlas</title>
+<link rel="icon" href="../assets/img/icon.svg?v=e4efbcf1e7" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest?v=482f5997e4">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=76b58fcd51">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1627" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Python Atlas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/vendor/codemirror.css?v=e131c68f0f">
+<link rel="stylesheet" href="../assets/css/site.css?v=e131c68f0f">
+<script>try { const s = JSON.parse(localStorage.getItem("atlas.settings") || "{}"), r = document.documentElement; if (s.theme && s.theme !== "auto") r.dataset.theme = s.theme; if (s.textSize) r.style.setProperty("--text-scale", s.textSize); if (s.codeSize) r.style.setProperty("--code-scale", s.codeSize); if (s.motion === "reduce") r.classList.add("reduce-motion"); } catch (e) {}</script>
+<script src="../assets/config.js?v=e131c68f0f"></script>
+<script src="../assets/vendor/codemirror.js?v=e131c68f0f" defer></script>
+<meta name="description" content="A free Python course that takes you from your first line of code to mastery: daily lessons, Python running in your browser, step-by-step views of memory, exercises, quizzes and spaced review.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://peter-adepoju.github.io/python-atlas/days/w068d4-more.html">
+<meta property="og:site_name" content="Python Atlas">
+<meta property="og:type" content="website">
+<meta property="og:title" content="More practice: Rust extensions with PyO3">
+<meta property="og:description" content="A free Python course that takes you from your first line of code to mastery: daily lessons, Python running in your browser, step-by-step views of memory, exercises, quizzes and spaced review.">
+<meta property="og:url" content="https://peter-adepoju.github.io/python-atlas/days/w068d4-more.html">
+<meta property="og:image" content="https://peter-adepoju.github.io/python-atlas/assets/img/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+</head>
+<body class="page-day v2 v2-more">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="Python Atlas home">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="bm-tile" x="1.6" y="3.6" width="28.8" height="24.8" rx="6"/><path class="bm-prompt" d="M8.4 11.4l4.8 4.6-4.8 4.6"/><path class="bm-line" d="M16.6 20.6h7"/></svg>
+    <span class="brand-name">Python Atlas</span>
+  </a>
+  <nav class="top-nav" aria-label="Main">
+    <div class="nav-dd">
+      <button type="button" class="nav-btn" aria-expanded="false" aria-haspopup="true">Learn <svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="dd-menu" hidden>
+        <a class="dd-item dd-continue" href="../map.html" id="dd-continue"><strong>Continue learning</strong><span>Pick up where you left off</span></a>
+        <a class="dd-item" href="../map.html"><strong>Course map</strong><span>All 104 weeks, phase by phase</span></a>
+        <a class="dd-item" href="../guide.html"><strong>How it works</strong><span>The plan, the pace, and how to learn faster</span></a>
+      </div>
+    </div>
+    <div class="nav-dd">
+      <button type="button" class="nav-btn" aria-expanded="false" aria-haspopup="true">Practise <span class="badge" id="due-badge" hidden></span> <svg class="dd-chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="dd-menu" hidden>
+        <a class="dd-item" href="../review.html"><strong>Daily review</strong><span>Quiz cards due today, spaced for memory</span></a>
+        <a class="dd-item" href="../playground.html"><strong>Playground</strong><span>Write, run and X-ray your own Python</span></a>
+      </div>
+    </div>
+  </nav>
+  <button type="button" class="search-btn" id="search-open" aria-label="Search the course">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" class="ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <span class="search-label">Search</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <div class="top-right">
+    <span class="streak" id="streak" title="Days in a row you've practised" hidden></span>
+    <div class="account-slot" id="account-slot"><a class="btn btn-quiet btn-sm" href="../account.html">Sign in</a></div>
+  </div>
+</header>
+<main id="main">
+<div class="v2-wrap">
+  <div class="v2-bar">
+    <span class="v2-where"><a href="../map.html#week-68">Week 68</a> · Day 4</span>
+    <a class="v2-back" href="w068d4.html">Back to the lesson</a>
+  </div>
+  <article class="v2-main">
+    <header class="v2-head">
+      <p class="v2-kicker">More practice</p>
+      <h1>Rust extensions with PyO3</h1>
+      <p class="v2-intro">Optional. Do as much or as little as you like: today counts as done once the lesson is.</p>
+    </header>
+    <div class="day-body v2-body">
+<h2 id="exercises">Exercises</h2>
+<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w068d4-stubs" data-points="15"><div class="pc-label"><span>Exercise</span><span class="pc-pts">15 points</span></div><div class="pc-title">Stubs for a compiled module</div><div class="pc-prompt"><p>Write <code>stub_lines(rust_source)</code>: for every function marked <code>#[pyfunction]</code> (the attribute on its own line just before <code>fn</code>), produce a stub line <code>def name(param: type, ...) -&gt; type: ...</code> using a <code>python_type</code> function (given in the starter). Parameters named <code>py</code> (PyO3&rsquo;s GIL token, <code>py: Python&lt;'_&gt;</code>) are left out; a function with no <code>-&gt;</code> returns <code>None</code>. Functions without the attribute are skipped. If the function has a <code>///</code> doc comment directly above the attribute, add it as the docstring: <code>def mean(values: list[float]) -&gt; float:</code> followed by an indented line <code>"""Average of a list."""</code> and <code>...</code>, all as separate list items.</p></div><textarea class="pc-src pc-code" hidden>import re
+
+def python_type(rust):
+    simple = {&quot;i32&quot;: &quot;int&quot;, &quot;i64&quot;: &quot;int&quot;, &quot;u64&quot;: &quot;int&quot;, &quot;usize&quot;: &quot;int&quot;, &quot;f64&quot;: &quot;float&quot;,
+              &quot;bool&quot;: &quot;bool&quot;, &quot;String&quot;: &quot;str&quot;, &quot;&amp;str&quot;: &quot;str&quot;, &quot;()&quot;: &quot;None&quot;}
+    rust = rust.strip()
+    for wrapper, template in ((&quot;Vec&lt;&quot;, &quot;list[{}]&quot;), (&quot;Option&lt;&quot;, &quot;{} | None&quot;), (&quot;PyResult&lt;&quot;, &quot;{}&quot;)):
+        if rust.startswith(wrapper) and rust.endswith(&quot;&gt;&quot;):
+            return template.format(python_type(rust[len(wrapper):-1]))
+    return simple.get(rust, &quot;object&quot;)
+
+def stub_lines(rust_source):
+    ___</textarea><textarea class="pc-src pc-tests" hidden>def test_stubs():
+    &quot;generating .pyi stubs&quot;
+    src = &#x27;&#x27;&#x27;
+/// Average of a list.
+#[pyfunction]
+fn mean(values: Vec&lt;f64&gt;) -&gt; PyResult&lt;f64&gt; {
+    Ok(values.iter().sum::&lt;f64&gt;() / values.len() as f64)
+}
+
+fn helper(x: f64) -&gt; f64 { x }
+
+#[pyfunction]
+fn shout(py: Python&lt;&#x27;_&gt;, text: &amp;str, times: usize) -&gt; String {
+    text.repeat(times)
+}
+
+#[pyfunction]
+fn reset() {
+}
+&#x27;&#x27;&#x27;
+    assert stub_lines(src) == [
+        &quot;def mean(values: list[float]) -&gt; float:&quot;,
+        &#x27;    &quot;&quot;&quot;Average of a list.&quot;&quot;&quot;&#x27;,
+        &quot;    ...&quot;,
+        &quot;def shout(text: str, times: int) -&gt; str: ...&quot;,
+        &quot;def reset() -&gt; None: ...&quot;,
+    ]
+    assert stub_lines(&quot;fn private() {}&quot;) == []</textarea><textarea class="pc-src pc-solution" hidden>import re
+
+def python_type(rust):
+    simple = {&quot;i32&quot;: &quot;int&quot;, &quot;i64&quot;: &quot;int&quot;, &quot;u64&quot;: &quot;int&quot;, &quot;usize&quot;: &quot;int&quot;, &quot;f64&quot;: &quot;float&quot;,
+              &quot;bool&quot;: &quot;bool&quot;, &quot;String&quot;: &quot;str&quot;, &quot;&amp;str&quot;: &quot;str&quot;, &quot;()&quot;: &quot;None&quot;}
+    rust = rust.strip()
+    for wrapper, template in ((&quot;Vec&lt;&quot;, &quot;list[{}]&quot;), (&quot;Option&lt;&quot;, &quot;{} | None&quot;), (&quot;PyResult&lt;&quot;, &quot;{}&quot;)):
+        if rust.startswith(wrapper) and rust.endswith(&quot;&gt;&quot;):
+            return template.format(python_type(rust[len(wrapper):-1]))
+    return simple.get(rust, &quot;object&quot;)
+
+PATTERN = re.compile(
+    r&quot;((?:^[ \t]*///[^\n]*\n)*)^[ \t]*#\[pyfunction\]\s*\n\s*fn (\w+)\s*\(([^)]*)\)\s*(?:-&gt;\s*([^{]+?))?\s*\{&quot;,
+    re.M,
+)
+
+def stub_lines(rust_source):
+    lines = []
+    for doc_block, name, params, returns in PATTERN.findall(rust_source):
+        args = []
+        for param in filter(None, (p.strip() for p in params.split(&quot;,&quot;))):
+            pname, ptype = (s.strip() for s in param.split(&quot;:&quot;, 1))
+            if pname != &quot;py&quot;:
+                args.append(f&quot;{pname}: {python_type(ptype)}&quot;)
+        ret = python_type(returns) if returns else &quot;None&quot;
+        header = f&quot;def {name}({&#x27;, &#x27;.join(args)}) -&gt; {ret}:&quot;
+        docs = [line.strip()[3:].strip() for line in doc_block.strip().splitlines() if line.strip()]
+        if docs:
+            lines += [header, f&#x27;    &quot;&quot;&quot;{&quot; &quot;.join(docs)}&quot;&quot;&quot;&#x27;, &quot;    ...&quot;]
+        else:
+            lines.append(header + &quot; ...&quot;)
+    return lines</textarea></div>
+<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w068d4-result" data-points="10"><div class="pc-label"><span>Exercise</span><span class="pc-pts">10 points</span></div><div class="pc-title">Result and the ? operator</div><div class="pc-prompt"><p>Write Python versions of Rust&rsquo;s <code>Result</code>: classes <code>Ok(value)</code> and <code>Err(error)</code>, both with <code>is_ok()</code>, <code>unwrap()</code> (the value, or for <code>Err</code> raise <code>RuntimeError(f"called unwrap on Err: {error}")</code>, like a panic), <code>unwrap_or(default)</code>, <code>map(func)</code> (applies <code>func</code> to an <code>Ok</code>&rsquo;s value, leaving an <code>Err</code> unchanged), <code>and_then(func)</code> (for <code>Ok</code>, returns <code>func(value)</code>, which is itself a result) and <code>==</code>. Then <code>collect(results)</code>: like Rust&rsquo;s <code>?</code> in a loop: <code>Ok(list of values)</code> if every result is <code>Ok</code>, otherwise the <strong>first</strong> <code>Err</code>.</p></div><textarea class="pc-src pc-code" hidden>class Ok:
+    def __init__(self, value):
+        ___
+
+class Err:
+    def __init__(self, error):
+        ___
+
+def collect(results):
+    ___</textarea><textarea class="pc-src pc-tests" hidden>def test_result():
+    &quot;Result&quot;
+    assert Ok(2).map(lambda x: x * 10) == Ok(20) and Err(&quot;bad&quot;).map(lambda x: x * 10) == Err(&quot;bad&quot;)
+    assert Ok(5).unwrap() == 5 and Err(&quot;e&quot;).unwrap_or(0) == 0 and Ok(1).is_ok() and not Err(1).is_ok()
+    half = lambda x: Ok(x // 2) if x % 2 == 0 else Err(f&quot;{x} is odd&quot;)
+    assert Ok(8).and_then(half).and_then(half) == Ok(2) and Ok(6).and_then(half).and_then(half) == Err(&quot;3 is odd&quot;)
+    try:
+        Err(&quot;disk full&quot;).unwrap()
+        assert False
+    except RuntimeError as e:
+        assert str(e) == &quot;called unwrap on Err: disk full&quot;
+    assert collect([Ok(1), Ok(2)]) == Ok([1, 2]) and collect([Ok(1), Err(&quot;a&quot;), Err(&quot;b&quot;)]) == Err(&quot;a&quot;)
+    assert collect([]) == Ok([]) and Ok(1) != Err(1)</textarea><textarea class="pc-src pc-solution" hidden>class Ok:
+    def __init__(self, value):
+        self.value = value
+    def is_ok(self):
+        return True
+    def unwrap(self):
+        return self.value
+    def unwrap_or(self, default):
+        return self.value
+    def map(self, func):
+        return Ok(func(self.value))
+    def and_then(self, func):
+        return func(self.value)
+    def __eq__(self, other):
+        return isinstance(other, Ok) and other.value == self.value
+    def __repr__(self):
+        return f&quot;Ok({self.value!r})&quot;
+
+class Err:
+    def __init__(self, error):
+        self.error = error
+    def is_ok(self):
+        return False
+    def unwrap(self):
+        raise RuntimeError(f&quot;called unwrap on Err: {self.error}&quot;)
+    def unwrap_or(self, default):
+        return default
+    def map(self, func):
+        return self
+    def and_then(self, func):
+        return self
+    def __eq__(self, other):
+        return isinstance(other, Err) and other.error == self.error
+    def __repr__(self):
+        return f&quot;Err({self.error!r})&quot;
+
+def collect(results):
+    values = []
+    for r in results:
+        if not r.is_ok():
+            return r
+        values.append(r.value)
+    return Ok(values)</textarea></div>
+<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w068d4-borrow" data-points="15"><div class="pc-label"><span>Exercise</span><span class="pc-pts">15 points</span></div><div class="pc-title">A tiny borrow checker</div><div class="pc-prompt"><p>Simulate Rust&rsquo;s ownership rules. Operations are <code>(action, variable)</code> pairs: <code>"let"</code> (create an owned value), <code>"move"</code> (the value moves away to another owner), <code>"copy"</code> (allowed any time: it&rsquo;s a copyable type), <code>"use"</code>, <code>"borrow"</code> (a shared reference), <code>"borrow_mut"</code> (a mutable reference) and <code>"end"</code> (all borrows of that variable end). Write <code>borrow_errors(ops)</code>: a list of error messages, in order: <code>"use of moved value: x"</code> for any use, move or borrow after a move; <code>"cannot borrow x as mutable because it is also borrowed as immutable"</code>; <code>"cannot borrow x as mutable more than once at a time"</code>; <code>"cannot borrow x as immutable because it is also borrowed as mutable"</code>; and <code>"x is not declared"</code> for using a variable never created with <code>let</code>. An operation that causes an error doesn&rsquo;t change the state.</p></div><textarea class="pc-src pc-code" hidden>def borrow_errors(ops):
+    ___</textarea><textarea class="pc-src pc-tests" hidden>def test_borrow():
+    &quot;ownership and borrowing&quot;
+    assert borrow_errors([(&quot;let&quot;, &quot;v&quot;), (&quot;borrow&quot;, &quot;v&quot;), (&quot;borrow&quot;, &quot;v&quot;), (&quot;end&quot;, &quot;v&quot;), (&quot;borrow_mut&quot;, &quot;v&quot;), (&quot;use&quot;, &quot;v&quot;)]) == []
+    assert borrow_errors([(&quot;let&quot;, &quot;s&quot;), (&quot;move&quot;, &quot;s&quot;), (&quot;use&quot;, &quot;s&quot;)]) == [&quot;use of moved value: s&quot;]
+    assert borrow_errors([(&quot;let&quot;, &quot;v&quot;), (&quot;borrow&quot;, &quot;v&quot;), (&quot;borrow_mut&quot;, &quot;v&quot;)]) == [
+        &quot;cannot borrow v as mutable because it is also borrowed as immutable&quot;]
+    assert borrow_errors([(&quot;let&quot;, &quot;v&quot;), (&quot;borrow_mut&quot;, &quot;v&quot;), (&quot;borrow_mut&quot;, &quot;v&quot;), (&quot;borrow&quot;, &quot;v&quot;)]) == [
+        &quot;cannot borrow v as mutable more than once at a time&quot;,
+        &quot;cannot borrow v as immutable because it is also borrowed as mutable&quot;]
+    assert borrow_errors([(&quot;use&quot;, &quot;ghost&quot;)]) == [&quot;ghost is not declared&quot;]
+    assert borrow_errors([(&quot;let&quot;, &quot;n&quot;), (&quot;copy&quot;, &quot;n&quot;), (&quot;copy&quot;, &quot;n&quot;), (&quot;use&quot;, &quot;n&quot;)]) == []
+    assert borrow_errors([(&quot;let&quot;, &quot;a&quot;), (&quot;move&quot;, &quot;a&quot;), (&quot;borrow&quot;, &quot;a&quot;), (&quot;let&quot;, &quot;a&quot;), (&quot;use&quot;, &quot;a&quot;)]) == [&quot;use of moved value: a&quot;]</textarea><textarea class="pc-src pc-solution" hidden>def borrow_errors(ops):
+    declared, moved, shared, mutable = set(), set(), {}, set()
+    errors = []
+    for action, var in ops:
+        if action == &quot;let&quot;:
+            declared.add(var)
+            moved.discard(var)
+            shared.pop(var, None)
+            mutable.discard(var)
+            continue
+        if var not in declared:
+            errors.append(f&quot;{var} is not declared&quot;)
+            continue
+        if action == &quot;end&quot;:
+            shared.pop(var, None)
+            mutable.discard(var)
+            continue
+        if var in moved and action != &quot;copy&quot;:
+            errors.append(f&quot;use of moved value: {var}&quot;)
+            continue
+        if action == &quot;move&quot;:
+            moved.add(var)
+        elif action == &quot;borrow&quot;:
+            if var in mutable:
+                errors.append(f&quot;cannot borrow {var} as immutable because it is also borrowed as mutable&quot;)
+                continue
+            shared[var] = shared.get(var, 0) + 1
+        elif action == &quot;borrow_mut&quot;:
+            if var in mutable:
+                errors.append(f&quot;cannot borrow {var} as mutable more than once at a time&quot;)
+                continue
+            if shared.get(var):
+                errors.append(f&quot;cannot borrow {var} as mutable because it is also borrowed as immutable&quot;)
+                continue
+            mutable.add(var)
+    return errors</textarea></div>
+<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w068d4-trace" data-points="10"><div class="pc-label"><span>Exercise</span><span class="pc-pts">10 points</span></div><div class="pc-title">Predict them</div><div class="pc-prompt"></div><textarea class="pc-src pc-code" hidden>p = ___   # the Python type for the Rust type Option&lt;i64&gt;, as a string
+q = ___   # the attribute that exposes a Rust function to Python
+r = ___   # True or False: in Rust, a value can have a mutable borrow and a shared borrow at the same time
+s = ___   # the Python exception for Err(PyKeyError::new_err(&quot;x&quot;)), as a string
+t = ___   # the maturin command that compiles and installs into the current environment</textarea><textarea class="pc-src pc-tests" hidden>def test_values():
+    &quot;each&quot;
+    assert p == &quot;int | None&quot; and q == &quot;#[pyfunction]&quot; and r is False, &quot;p, q and r&quot;
+    assert s == &quot;KeyError&quot; and t == &quot;maturin develop&quot;, &quot;s and t&quot;</textarea><textarea class="pc-src pc-solution" hidden>p = &quot;int | None&quot;
+q = &quot;#[pyfunction]&quot;
+r = False
+s = &quot;KeyError&quot;
+t = &quot;maturin develop&quot;</textarea></div>
+<h2 id="bug-hunts">Bug hunts</h2>
+<div class="pc pc-exercise pc-bughunt" data-kind="bughunt" data-id="w068d4-bug1" data-points="10"><div class="pc-label"><span>Bug hunt</span><span class="pc-pts">10 points</span></div><div class="pc-title">Unwrapping a None</div><div class="pc-prompt"><p>The lookup returns a Rust-style <code>Option</code> (here <code>None</code> when the key is missing), and calling the simulated <code>unwrap</code> on it panics, so this crashes with <code>RuntimeError</code>. Use a default for a missing value instead (Rust&rsquo;s <code>unwrap_or</code>), so this prints <code>0</code>.</p></div><textarea class="pc-src pc-code" hidden>def unwrap(option):
+    if option is None:
+        raise RuntimeError(&quot;called `Option::unwrap()` on a `None` value&quot;)
+    return option
+
+def unwrap_or(option, default):
+    return default if option is None else option
+
+stock = {&quot;tea&quot;: 5}
+print(unwrap(stock.get(&quot;jam&quot;)))</textarea><textarea class="pc-src pc-tests" hidden>def test_output():
+    &quot;handle None&quot;
+    expect_output(&quot;0&quot;)</textarea><textarea class="pc-src pc-solution" hidden>def unwrap(option):
+    if option is None:
+        raise RuntimeError(&quot;called `Option::unwrap()` on a `None` value&quot;)
+    return option
+
+def unwrap_or(option, default):
+    return default if option is None else option
+
+stock = {&quot;tea&quot;: 5}
+print(unwrap_or(stock.get(&quot;jam&quot;), 0))</textarea></div>
+<div class="pc pc-exercise pc-bughunt" data-kind="bughunt" data-id="w068d4-bug2" data-points="10"><div class="pc-label"><span>Bug hunt</span><span class="pc-pts">10 points</span></div><div class="pc-title">A stub that told the wrong story</div><div class="pc-prompt"><p>The Rust function returns <code>PyResult&lt;Vec&lt;f64&gt;&gt;</code>, but the stub generator only strips <code>PyResult</code> and maps the rest as a plain name, so the stub says <code>-&gt; object</code> and this prints <code>def scores() -&gt; object: ...</code>. Map the inner <code>Vec&lt;f64&gt;</code> too (recursively) so it prints <code>def scores() -&gt; list[float]: ...</code>.</p></div><textarea class="pc-src pc-code" hidden>SIMPLE = {&quot;f64&quot;: &quot;float&quot;, &quot;i64&quot;: &quot;int&quot;, &quot;String&quot;: &quot;str&quot;}
+
+def python_type(rust):
+    if rust.startswith(&quot;PyResult&lt;&quot;):
+        rust = rust[len(&quot;PyResult&lt;&quot;):-1]
+    return SIMPLE.get(rust, &quot;object&quot;)
+
+print(f&quot;def scores() -&gt; {python_type(&#x27;PyResult&lt;Vec&lt;f64&gt;&gt;&#x27;)}: ...&quot;)</textarea><textarea class="pc-src pc-tests" hidden>def test_output():
+    &quot;recursive types&quot;
+    expect_output(&quot;def scores() -&gt; list[float]: ...&quot;)</textarea><textarea class="pc-src pc-solution" hidden>SIMPLE = {&quot;f64&quot;: &quot;float&quot;, &quot;i64&quot;: &quot;int&quot;, &quot;String&quot;: &quot;str&quot;}
+
+def python_type(rust):
+    if rust.startswith(&quot;PyResult&lt;&quot;):
+        return python_type(rust[len(&quot;PyResult&lt;&quot;):-1])
+    if rust.startswith(&quot;Vec&lt;&quot;):
+        return f&quot;list[{python_type(rust[len(&#x27;Vec&lt;&#x27;):-1])}]&quot;
+    return SIMPLE.get(rust, &quot;object&quot;)
+
+print(f&quot;def scores() -&gt; {python_type(&#x27;PyResult&lt;Vec&lt;f64&gt;&gt;&#x27;)}: ...&quot;)</textarea></div>
+<div class="pc pc-exercise pc-bughunt" data-kind="bughunt" data-id="w068d4-bug3" data-points="10"><div class="pc-label"><span>Bug hunt</span><span class="pc-pts">10 points</span></div><div class="pc-title">An error that wasn&rsquo;t passed on</div><div class="pc-prompt"><p>This imitation of Rust&rsquo;s <code>?</code> checks the first result but ignores an <code>Err</code> in the second, so it adds a string to a number and crashes with <code>TypeError</code>. Return the second error too, as <code>?</code> would, so this prints <code>Err: bad digit 'x'</code>.</p></div><textarea class="pc-src pc-code" hidden>def parse(text):
+    return (&quot;ok&quot;, int(text)) if text.isdigit() else (&quot;err&quot;, f&quot;bad digit {text!r}&quot;)
+
+def add(a, b):
+    x = parse(a)
+    if x[0] == &quot;err&quot;:
+        return x
+    y = parse(b)
+    return (&quot;ok&quot;, x[1] + y[1])
+
+result = add(&quot;2&quot;, &quot;x&quot;)
+print(f&quot;Err: {result[1]}&quot; if result[0] == &quot;err&quot; else result[1])</textarea><textarea class="pc-src pc-tests" hidden>def test_output():
+    &quot;pass errors on&quot;
+    expect_output(&quot;Err: bad digit &#x27;x&#x27;&quot;)</textarea><textarea class="pc-src pc-solution" hidden>def parse(text):
+    return (&quot;ok&quot;, int(text)) if text.isdigit() else (&quot;err&quot;, f&quot;bad digit {text!r}&quot;)
+
+def add(a, b):
+    x = parse(a)
+    if x[0] == &quot;err&quot;:
+        return x
+    y = parse(b)
+    if y[0] == &quot;err&quot;:
+        return y
+    return (&quot;ok&quot;, x[1] + y[1])
+
+result = add(&quot;2&quot;, &quot;x&quot;)
+print(f&quot;Err: {result[1]}&quot; if result[0] == &quot;err&quot; else result[1])</textarea></div>
+<h2 id="puzzle">Puzzle</h2>
+<div class="parsons" data-id="w068d4-pz1"><div class="pc-label"><span>Puzzle</span></div><div class="pc-title">A PyO3 function</div><div class="pc-prompt"><p>Arrange the lines of a Rust function exposed to Python that raises <code>ValueError</code> for an empty list (as you&rsquo;d write it in <code>src/lib.rs</code>). One line is a trap.</p></div><script type="application/json">{"lines": ["#[pyfunction]", "fn mean(values: Vec<f64>) -> PyResult<f64> {", "    if values.is_empty() {", "        return Err(PyValueError::new_err(\"mean of empty list\"));", "    }", "    Ok(values.iter().sum::<f64>() / values.len() as f64)", "}"], "distractors": ["    raise ValueError(\"mean of empty list\")"]}</script></div>
+<h2 id="more-quiz-questions">More quiz questions</h2>
+<div class="quiz" data-id="w068d4-quiz" data-offset="5"><div class="pc-label"><span>Quiz</span><span>5 questions</span></div><script type="application/json">[{"type": "mc", "q": "How does a PyO3 function raise ValueError?", "answer": 1, "explain": "PyResult carries the error.", "options": ["raise ValueError", "Return Err(PyValueError::new_err(&ldquo;&hellip;&rdquo;))", "panic!", "It can&rsquo;t"]}, {"type": "mc", "q": "What happens when a Rust value is moved?", "answer": 1, "explain": "One owner at a time.", "options": ["It&rsquo;s copied", "The old variable can&rsquo;t be used any more", "It&rsquo;s freed", "Nothing"]}, {"type": "mc", "q": "Which borrows can exist at once?", "answer": 1, "explain": "That rule rules out data races.", "options": ["Any", "Many shared borrows, or exactly one mutable borrow", "Only one shared borrow", "Two mutable borrows"]}, {"type": "mc", "q": "What does maturin develop do?", "answer": 1, "explain": "maturin build makes wheels.", "options": ["Writes Rust", "Compiles the extension and installs it into the current environment", "Publishes to PyPI", "Runs tests"]}, {"type": "output", "q": "What does this print?", "answer": "float object", "explain": "Containers need recursive handling.", "code": "def python_type(t):\n    return {\"f64\": \"float\"}.get(t, \"object\")\nprint(python_type(\"f64\"), python_type(\"Vec<f64>\"))"}]</script></div>
+<h2 id="daily-challenge">Daily challenge</h2>
+<div class="pc pc-exercise pc-exercise" data-kind="exercise" data-id="w068d4-challenge" data-points="25"><div class="pc-label"><span>Exercise</span><span class="pc-pts">25 points</span></div><div class="pc-title">Challenge: a stub file for a whole module</div><div class="pc-prompt"><p>Write <code>module_stub(rust_source)</code>: the text of a <code>.pyi</code> stub for a PyO3 module, built from:</p>
+<ul>
+<li><code>#[pyfunction]</code> functions, as in the stubs exercise (without docstrings), excluding a <code>py</code> parameter;</li>
+<li><code>#[pyclass] struct Name { ... }</code> blocks: a <code>class Name:</code> line, then, for each field with <code>#[pyo3(get)]</code> or <code>#[pyo3(get, set)]</code> on the line before it, an indented <code>field: type</code> line (fields without those aren&rsquo;t visible from Python);</li>
+<li><code>#[pymethods] impl Name { ... }</code> blocks: inside the class, a method stub for each <code>fn</code>: the constructor (marked <code>#[new]</code>) becomes <code>def __init__(self, ...) -&gt; None: ...</code>; methods with <code>&amp;self</code> or <code>&amp;mut self</code> become <code>def name(self, ...) -&gt; type: ...</code>; the <code>self</code> parameter is written as <code>self</code>.</li>
+</ul>
+<p>Use the <code>python_type</code> helper in the starter. Output, in order: the function stubs, then each class (fields first, then methods), with a blank line before each class. Classes with nothing visible get an indented <code>...</code>.</p></div><textarea class="pc-src pc-code" hidden>import re
+
+def python_type(rust):
+    simple = {&quot;i32&quot;: &quot;int&quot;, &quot;i64&quot;: &quot;int&quot;, &quot;u64&quot;: &quot;int&quot;, &quot;usize&quot;: &quot;int&quot;, &quot;f64&quot;: &quot;float&quot;,
+              &quot;bool&quot;: &quot;bool&quot;, &quot;String&quot;: &quot;str&quot;, &quot;&amp;str&quot;: &quot;str&quot;, &quot;()&quot;: &quot;None&quot;, &quot;Self&quot;: &quot;None&quot;}
+    rust = rust.strip()
+    for wrapper, template in ((&quot;Vec&lt;&quot;, &quot;list[{}]&quot;), (&quot;Option&lt;&quot;, &quot;{} | None&quot;), (&quot;PyResult&lt;&quot;, &quot;{}&quot;)):
+        if rust.startswith(wrapper) and rust.endswith(&quot;&gt;&quot;):
+            return template.format(python_type(rust[len(wrapper):-1]))
+    return simple.get(rust, &quot;object&quot;)
+
+def module_stub(rust_source):
+    ___</textarea><textarea class="pc-src pc-tests" hidden>def test_module_stub():
+    &quot;a .pyi for a module&quot;
+    src = &#x27;&#x27;&#x27;
+#[pyfunction]
+fn mean(values: Vec&lt;f64&gt;) -&gt; PyResult&lt;f64&gt; {
+    Ok(0.0)
+}
+
+#[pyclass]
+struct Counter {
+    #[pyo3(get)]
+    count: u64,
+    step: u64,
+    #[pyo3(get, set)]
+    label: String,
+}
+
+#[pymethods]
+impl Counter {
+    #[new]
+    fn new(step: u64) -&gt; Self {
+        Counter { count: 0, step, label: String::new() }
+    }
+    fn add(&amp;mut self, times: u64) {
+        self.count += self.step * times;
+    }
+    fn describe(&amp;self) -&gt; String {
+        format!(&quot;{}&quot;, self.count)
+    }
+}
+
+#[pyclass]
+struct Empty {
+    hidden: i64,
+}
+&#x27;&#x27;&#x27;
+    assert module_stub(src) == (
+        &quot;def mean(values: list[float]) -&gt; float: ...\n&quot;
+        &quot;\n&quot;
+        &quot;class Counter:\n&quot;
+        &quot;    count: int\n&quot;
+        &quot;    label: str\n&quot;
+        &quot;    def __init__(self, step: int) -&gt; None: ...\n&quot;
+        &quot;    def add(self, times: int) -&gt; None: ...\n&quot;
+        &quot;    def describe(self) -&gt; str: ...\n&quot;
+        &quot;\n&quot;
+        &quot;class Empty:\n&quot;
+        &quot;    ...&quot;
+    )</textarea><textarea class="pc-src pc-solution" hidden>import re
+
+def python_type(rust):
+    simple = {&quot;i32&quot;: &quot;int&quot;, &quot;i64&quot;: &quot;int&quot;, &quot;u64&quot;: &quot;int&quot;, &quot;usize&quot;: &quot;int&quot;, &quot;f64&quot;: &quot;float&quot;,
+              &quot;bool&quot;: &quot;bool&quot;, &quot;String&quot;: &quot;str&quot;, &quot;&amp;str&quot;: &quot;str&quot;, &quot;()&quot;: &quot;None&quot;, &quot;Self&quot;: &quot;None&quot;}
+    rust = rust.strip()
+    for wrapper, template in ((&quot;Vec&lt;&quot;, &quot;list[{}]&quot;), (&quot;Option&lt;&quot;, &quot;{} | None&quot;), (&quot;PyResult&lt;&quot;, &quot;{}&quot;)):
+        if rust.startswith(wrapper) and rust.endswith(&quot;&gt;&quot;):
+            return template.format(python_type(rust[len(wrapper):-1]))
+    return simple.get(rust, &quot;object&quot;)
+
+FN = re.compile(r&quot;fn (\w+)\s*\(([^)]*)\)\s*(?:-&gt;\s*([^{]+?))?\s*\{&quot;)
+
+def _params(params, keep_self):
+    out = []
+    for p in filter(None, (x.strip() for x in params.split(&quot;,&quot;))):
+        if p in (&quot;&amp;self&quot;, &quot;&amp;mut self&quot;, &quot;self&quot;):
+            if keep_self:
+                out.append(&quot;self&quot;)
+            continue
+        name, rtype = (s.strip() for s in p.split(&quot;:&quot;, 1))
+        if name != &quot;py&quot;:
+            out.append(f&quot;{name}: {python_type(rtype)}&quot;)
+    return out
+
+def module_stub(rust_source):
+    lines = []
+    for m in re.finditer(r&quot;#\[pyfunction\]\s*\n\s*&quot; + FN.pattern, rust_source):
+        name, params, returns = m.group(1), m.group(2), m.group(3)
+        ret = python_type(returns) if returns else &quot;None&quot;
+        lines.append(f&quot;def {name}({&#x27;, &#x27;.join(_params(params, False))}) -&gt; {ret}: ...&quot;)
+    methods = {}
+    for m in re.finditer(r&quot;#\[pymethods\]\s*impl (\w+)\s*\{(.*?)\n\}&quot;, rust_source, re.S):
+        cls, body = m.group(1), m.group(2)
+        out = []
+        for fm in re.finditer(r&quot;(#\[new\]\s*)?&quot; + FN.pattern, body):
+            is_new, name, params, returns = fm.group(1), fm.group(2), fm.group(3), fm.group(4)
+            args = [&quot;self&quot;] + _params(params, False)
+            if is_new:
+                out.append(f&quot;    def __init__({&#x27;, &#x27;.join(args)}) -&gt; None: ...&quot;)
+            else:
+                ret = python_type(returns) if returns else &quot;None&quot;
+                out.append(f&quot;    def {name}({&#x27;, &#x27;.join(args)}) -&gt; {ret}: ...&quot;)
+        methods[cls] = out
+    for m in re.finditer(r&quot;#\[pyclass\]\s*struct (\w+)\s*\{(.*?)\n\}&quot;, rust_source, re.S):
+        cls, body = m.group(1), m.group(2)
+        visible, exposed = [], False
+        for raw in body.splitlines():
+            line = raw.strip()
+            if line.startswith(&quot;#[pyo3(&quot;) and &quot;get&quot; in line:
+                exposed = True
+                continue
+            if &quot;:&quot; in line and exposed:
+                name, rtype = (s.strip() for s in line.rstrip(&quot;,&quot;).split(&quot;:&quot;, 1))
+                visible.append(f&quot;    {name}: {python_type(rtype)}&quot;)
+            exposed = False
+        members = visible + methods.get(cls, [])
+        lines += [&quot;&quot;, f&quot;class {cls}:&quot;] + (members or [&quot;    ...&quot;])
+    return &quot;\n&quot;.join(lines)</textarea><template class="pc-src pc-hint">Use regular expressions for each kind of block: <code>#\[pyclass\]\s*struct (\w+)\s*\{(.*?)\n\}</code> with <code>re.S</code> captures a struct&rsquo;s name and body. Inside a body, look at it line by line, remembering whether the previous line was a <code>#[pyo3(get...)]</code> attribute. For <code>impl</code> blocks, find each <code>fn</code> with its parameters and optional <code>-&gt;</code> type, and note whether <code>#[new]</code> came just before it.</template></div>
+    </div>
+    
+    <p class="v2-small">Prefer a notebook? <a href="https://colab.research.google.com/github/peter-adepoju/python-atlas/blob/main/docs/notebooks/w068d4.ipynb" target="_blank" rel="noopener">Open today in Google Colab</a> or <a href="../notebooks/w068d4.ipynb" download>download it</a>.</p>
+  </article>
+</div>
+<script type="application/json" id="day-data">{"id": "w068d4", "week": 68, "day": 4, "title": "Rust extensions with PyO3", "core": ["w068d4-types", "w068d4-errors"], "extras": ["w068d4-stubs", "w068d4-result", "w068d4-borrow", "w068d4-trace", "w068d4-bug1", "w068d4-bug2", "w068d4-bug3", "w068d4-challenge"]}</script>
+
+</main>
+<nav class="tabbar" aria-label="App">
+  <a class="tab" data-tab="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></a>
+  <a class="tab" data-tab="learn" href="../map.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>Course</span></a>
+  <a class="tab" data-tab="review" href="../review.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/></svg><span>Review</span><span class="badge tab-badge" id="tab-due" hidden></span></a>
+  <a class="tab" data-tab="play" href="../playground.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><span>Playground</span></a>
+  <a class="tab" data-tab="me" href="../account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Me</span></a>
+</nav>
+<footer class="foot">
+  <p class="foot-copy">© 2026 Peter Oluwafemi Adepoju. All rights reserved.</p>
+  <nav class="foot-links" aria-label="Footer">
+    <a href="../guide.html">How it works</a>
+    <a href="../map.html">Course map</a>
+    <a href="../settings.html">Settings</a>
+    <a href="../privacy.html">Privacy</a>
+    <a href="#" class="install-link" data-install hidden>Get the app</a>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="Colour theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="theme-label">Auto</span></button>
+  </nav>
+</footer>
+<script type="module" src="../assets/js/pages/lesson.js?v=e131c68f0f"></script>
+</body>
+</html>

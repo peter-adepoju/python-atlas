@@ -1,6 +1,6 @@
 """The full course map: phases, weeks and days.
 
-Pace: about 3 hours a day, 6 days a week. Day 7 is always rest.
+Pace: a lesson of about 45 minutes a day (plus optional More practice), 6 days a week. Day 7 is always rest.
 Day 6 of a normal week is a "Forge" day: weekly challenge, weekly quiz and
 spaced review of everything so far. Rest weeks have no lessons at all.
 

@@ -1,11 +1,11 @@
 // The shorter lesson (prototype): a 45-minute core page and a separate, optional "More practice" page.
-import "./common.js?v=e33dd2aedb";
-import { $, $$, pageData, toast } from "../site.js?v=e33dd2aedb";
-import { mountConsoles } from "../console.js?v=e33dd2aedb";
-import { mountQuizzes, mountParsons } from "../quiz.js?v=e33dd2aedb";
-import { mountWidgets } from "../widgets/index.js?v=e33dd2aedb";
-import { progress } from "../progress.js?v=e33dd2aedb";
-import { ensure } from "../runtime.js?v=e33dd2aedb";
+import "./common.js?v=e131c68f0f";
+import { $, $$, pageData, toast } from "../site.js?v=e131c68f0f";
+import { mountConsoles } from "../console.js?v=e131c68f0f";
+import { mountQuizzes, mountParsons } from "../quiz.js?v=e131c68f0f";
+import { mountWidgets } from "../widgets/index.js?v=e131c68f0f";
+import { progress } from "../progress.js?v=e131c68f0f";
+import { ensure } from "../runtime.js?v=e131c68f0f";
 
 const data = pageData("day-data");
 const solved = (id) => !!(progress.get("ex:" + id) || {}).solved;
@@ -31,7 +31,7 @@ function start() {
   const meter = () => {
     const n = data.core.filter(solved).length;
     const label = $("#v2-progress");
-    if (label) label.textContent = data.core.length ? `${n} of ${data.core.length} exercises` : "";
+    if (label) label.textContent = data.core.length ? `${n} of ${data.core.length} exercise${data.core.length === 1 ? "" : "s"}` : "";
     if (done && progress.get("day:" + data.id)) { done.textContent = "Done for today ✓"; done.classList.add("is-done"); }
   };
   meter();
@@ -39,7 +39,8 @@ function start() {
 
   if (done) done.addEventListener("click", () => {
     const left = data.core.filter((id) => !solved(id)).length;
-    if (left && !confirm(`${left} of today's ${data.core.length} exercises ${left === 1 ? "is" : "are"} still open. Mark today done anyway?`)) return;
+    const open = data.core.length === 1 ? "Today's exercise is still open." : `${left} of today's ${data.core.length} exercises ${left === 1 ? "is" : "are"} still open.`;
+    if (left && !confirm(`${open} Mark today done anyway?`)) return;
     progress.set("day:" + data.id, { done: true, at: Date.now() });
     progress.activity(5);
     toast("Done for today. See you tomorrow.", "ok");

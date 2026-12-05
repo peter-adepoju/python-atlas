@@ -163,6 +163,14 @@ Checks can use `read_file(name)` (the text, or `None`), `write_file(name, text)`
 
 matplotlib draws with the Agg backend (no window). After a **run**, every open figure is shown under the program's output as a PNG (up to six), and figures are closed before each run or check starts, so checks can inspect the figures a learner's functions return: `ax.get_title()`, `ax.lines[0].get_ydata()`, `[p.get_height() for p in ax.patches]`, `ax.collections[0].get_offsets()`, `ax.get_legend().get_texts()`, `fig.axes`. Call `fig.canvas.draw()` before reading tick labels. Don't compare pixels.
 
+## The lesson and More practice
+
+Every day is built as two pages: the lesson, `days/<id>.html`, meant to take about 45 minutes, and an optional More practice page, `days/<id>-more.html` (`split_day` and `choose_core` in `build.py`). The lesson keeps all the teaching, the warm-up, "Before you go", a few core exercises and the first five quiz questions. Everything else moves to More practice: the other exercises, bug hunts and puzzles, the rest of the quiz, and the "## Daily challenge" or "## Forge bonus" section. The heading "## Practice" shows as "## Try it".
+
+The core exercises are chosen automatically: on a normal day, the first and the last main exercise and the first bug hunt, as many as fit in about 45 minutes with the teaching (at least one); on a Forge day, the exercises under "## Forge ..."; on a day whose timer sits in the same section as its exercises, those exercises. An exam (any `exam=yes` exercise), or a day whose timer has a section of its own (practice exams, mock interview loops), is never split. To choose by hand, add `core=yes` to the exercises and bug hunts to keep, and `core=N` to the quiz to keep N questions. The lesson page shows an estimated time; keep the teaching short enough for it to stay near 45 minutes.
+
+Write instructions with the buttons as they appear: an exercise shows **Check** and **Hint**, an example **Run**, and everything else (**Run** on exercises, **X-ray**, **Reset**, **Show a solution**) is under **More**.
+
 ## Exams
 
 Add `exam=yes` to an exercise or bug hunt to leave its hints and solution off the page (the validator still checks the solution). The `examtimer` figure (params `minutes`, `key`) is a countdown that survives reloads; it never locks anything.
