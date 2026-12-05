@@ -1,6 +1,6 @@
 // age = int(input("Age? ")) in slow motion: prompt, wait, text comes back, conversion, name.
-import { h } from "../site.js?v=76b8e0636b";
-import { py } from "../runtime.js?v=76b8e0636b";
+import { h } from "../site.js?v=6ad2ba0d9c";
+import { py } from "../runtime.js?v=6ad2ba0d9c";
 
 export default function inputflow(el) {
   const field = h("input", { class: "w-input", value: "17", style: "width:8em", "aria-label": "What the user types" });

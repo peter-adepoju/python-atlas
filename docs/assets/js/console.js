@@ -1,9 +1,9 @@
 // Code consoles: editable Python with Run, X-ray, Check and a real-feeling terminal.
-import { h, $, $$, toast } from "./site.js?v=76b8e0636b";
-import { py, onStatus, stop } from "./runtime.js?v=76b8e0636b";
-import { makeEditor } from "./editor.js?v=76b8e0636b";
-import { XRay } from "./xray.js?v=76b8e0636b";
-import { progress } from "./progress.js?v=76b8e0636b";
+import { h, $, $$, toast } from "./site.js?v=6ad2ba0d9c";
+import { py, onStatus, stop } from "./runtime.js?v=6ad2ba0d9c";
+import { makeEditor } from "./editor.js?v=6ad2ba0d9c";
+import { XRay } from "./xray.js?v=6ad2ba0d9c";
+import { progress } from "./progress.js?v=6ad2ba0d9c";
 
 const norm = (s) => String(s).split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
 
@@ -209,15 +209,30 @@ export class PyConsole {
 
   askInput(prompt) {
     return new Promise((resolve) => {
-      const field = h("input", { class: "pc-in", type: "text", "aria-label": prompt || "Program input", autocomplete: "off", spellcheck: "false" });
-      const line = h("span", { class: "pc-inline" }, field);
-      this.term.append(line);
-      field.focus();
-      this.status.textContent = "Your program is waiting: type a value and press Enter.";
+      const field = h("input", { class: "pc-in", type: "text", "aria-label": prompt || "Program input", autocomplete: "off",
+        autocapitalize: "off", autocorrect: "off", spellcheck: "false", enterkeyhint: "send" });
+      const send = h("button", { type: "submit", class: "pc-send", "aria-label": "Send this input" }, "Enter");
+      // A form, because a phone's Go or Enter key submits a form even when it doesn't send an Enter key press.
+      const line = h("form", { class: "pc-inline", autocomplete: "off" }, field, send);
+      let done = false;
+      const finish = (value) => {
+        if (done) return;
+        done = true;
+        field.readOnly = true;
+        send.remove();
+        this.status.textContent = "";
+        resolve(value);
+      };
+      line.addEventListener("submit", (e) => { e.preventDefault(); finish(field.value); });
       field.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); this.status.textContent = ""; resolve(field.value); }
-        if (e.key === "Escape") { this.status.textContent = ""; resolve(null); }
+        if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); finish(field.value); }
+        if (e.key === "Escape") finish(null);
       });
+      // Show the prompt before the box, as Python does, unless the output already ends with it.
+      if (prompt && !this.term.textContent.endsWith(prompt)) this.term.append(document.createTextNode(prompt));
+      this.term.append(line);
+      field.focus({ preventScroll: true });
+      this.status.textContent = "Your program is waiting: type a value and press Enter.";
     });
   }
 

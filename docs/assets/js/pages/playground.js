@@ -1,8 +1,8 @@
-import "./common.js?v=76b8e0636b";
-import { $, h, toast } from "../site.js?v=76b8e0636b";
-import { progress } from "../progress.js?v=76b8e0636b";
-import { PyConsole } from "../console.js?v=76b8e0636b";
-import { ensure } from "../runtime.js?v=76b8e0636b";
+import "./common.js?v=6ad2ba0d9c";
+import { $, h, toast } from "../site.js?v=6ad2ba0d9c";
+import { progress } from "../progress.js?v=6ad2ba0d9c";
+import { PyConsole } from "../console.js?v=6ad2ba0d9c";
+import { ensure } from "../runtime.js?v=6ad2ba0d9c";
 
 const TEMPLATES = {
   "Hello": 'print("Hello!")\n',

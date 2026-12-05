@@ -1,6 +1,6 @@
 // Read an error message like a detective: run broken code and label each part of the real error.
-import { h } from "../site.js?v=76b8e0636b";
-import { py } from "../runtime.js?v=76b8e0636b";
+import { h } from "../site.js?v=6ad2ba0d9c";
+import { py } from "../runtime.js?v=6ad2ba0d9c";
 
 const SAMPLES = {
   "A misspelt name": 'message = "Hello"\nprint(mesage)',

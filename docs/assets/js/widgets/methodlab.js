@@ -1,7 +1,7 @@
 // String method lab: pick a method, type a string and arguments, see the result.
 // The original string is shown again underneath, unchanged, every time.
-import { h } from "../site.js?v=76b8e0636b";
-import { py } from "../runtime.js?v=76b8e0636b";
+import { h } from "../site.js?v=6ad2ba0d9c";
+import { py } from "../runtime.js?v=6ad2ba0d9c";
 
 const METHODS = [
   ["upper", ""], ["lower", ""], ["title", ""], ["capitalize", ""], ["swapcase", ""],

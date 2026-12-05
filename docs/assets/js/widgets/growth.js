@@ -1,6 +1,6 @@
 // Growth rates: how many steps each kind of algorithm takes as n grows, and roughly how long
 // that would take in Python. Doubling n shows the pattern that names each class.
-import { h } from "../site.js?v=76b8e0636b";
+import { h } from "../site.js?v=6ad2ba0d9c";
 
 const CURVES = {
   "1": { name: "constant, O(1)", f: () => 1, eg: "look up a list item by index" },
