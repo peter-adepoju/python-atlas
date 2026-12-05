@@ -1,6 +1,6 @@
 // Type anything: Python tells you its type, how it prints, and how much memory it takes.
-import { h } from "../site.js?v=5ee3bddbdc";
-import { py } from "../runtime.js?v=5ee3bddbdc";
+import { h } from "../site.js?v=76b8e0636b";
+import { py } from "../runtime.js?v=76b8e0636b";
 
 const ABOUT = {
   int: "a whole number. Python ints have no size limit: try 2 ** 200.",

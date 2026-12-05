@@ -1,5 +1,5 @@
 // Loads each interactive figure on demand when it scrolls near the screen.
-import { $$, h } from "../site.js?v=5ee3bddbdc";
+import { $$, h } from "../site.js?v=76b8e0636b";
 
 export function mountWidgets(root = document) {
   const figs = $$(".widget[data-widget]", root);
@@ -10,7 +10,7 @@ export function mountWidgets(root = document) {
     const params = JSON.parse(fig.querySelector("script").textContent || "{}");
     const body = fig.querySelector(".widget-body");
     try {
-      const mod = await import(`./${name}.js?v=5ee3bddbdc`);
+      const mod = await import(`./${name}.js?v=76b8e0636b`);
       body.replaceChildren();
       await mod.default(body, params, fig);
     } catch (e) {

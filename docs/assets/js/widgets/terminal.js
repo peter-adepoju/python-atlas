@@ -1,7 +1,7 @@
 // A practice terminal: a pretend shell with its own small set of folders and files, so commands
 // can be tried safely. Nothing here touches the real computer.
-import { h } from "../site.js?v=5ee3bddbdc";
-import { makeGit } from "./minigit.js?v=5ee3bddbdc";
+import { h } from "../site.js?v=76b8e0636b";
+import { makeGit } from "./minigit.js?v=76b8e0636b";
 
 const START = {
   "notes.txt": "Buy eggs\nCall Ada\n",

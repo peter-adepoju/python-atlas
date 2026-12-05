@@ -1,8 +1,8 @@
 // The notebook: every lesson note in one place, each on a full page.
-import "./common.js?v=5ee3bddbdc";
-import { $, h, SITE } from "../site.js?v=5ee3bddbdc";
-import { progress } from "../progress.js?v=5ee3bddbdc";
-import { noteEditor, exportButtons, allNotes } from "../notes.js?v=5ee3bddbdc";
+import "./common.js?v=76b8e0636b";
+import { $, h, SITE } from "../site.js?v=76b8e0636b";
+import { progress } from "../progress.js?v=76b8e0636b";
+import { noteEditor, exportButtons, allNotes } from "../notes.js?v=76b8e0636b";
 
 const course = await (await fetch(SITE.root + "assets/data/course.json")).json();
 const built = new Set(course.built);
