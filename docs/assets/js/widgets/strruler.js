@@ -1,6 +1,6 @@
 // The string ruler: positive and negative indices, and slices you can drag. Python checks every answer.
-import { h } from "../site.js?v=6ad2ba0d9c";
-import { py } from "../runtime.js?v=6ad2ba0d9c";
+import { h } from "../site.js?v=6ffc4dbaf5";
+import { py } from "../runtime.js?v=6ffc4dbaf5";
 
 export default function strruler(el, { text = "Python", mode = "slice" } = {}) {
   const tIn = h("input", { class: "w-input", value: text, spellcheck: "false", style: "width:12em", "aria-label": "The string" });

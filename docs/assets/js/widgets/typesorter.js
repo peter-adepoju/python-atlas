@@ -1,6 +1,6 @@
 // Sort values into their types, then let Python check every answer with type().
-import { h } from "../site.js?v=6ad2ba0d9c";
-import { py } from "../runtime.js?v=6ad2ba0d9c";
+import { h } from "../site.js?v=6ffc4dbaf5";
+import { py } from "../runtime.js?v=6ffc4dbaf5";
 
 const BINS = ["int", "float", "str", "bool"];
 

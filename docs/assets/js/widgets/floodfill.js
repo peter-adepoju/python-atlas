@@ -1,6 +1,6 @@
 // Flood fill: click a square to start filling. The recursive fill visits squares in the order
 // shown, with the call stack beside it; walls (#) stop it.
-import { h } from "../site.js?v=6ad2ba0d9c";
+import { h } from "../site.js?v=6ffc4dbaf5";
 
 export default function floodfill(el, { grid = [
   "..........",

@@ -1,7 +1,7 @@
 // Comprehension lab: build a list comprehension from its parts, see the loop it stands for,
 // and follow each item through the condition and the expression.
-import { h } from "../site.js?v=6ad2ba0d9c";
-import { py } from "../runtime.js?v=6ad2ba0d9c";
+import { h } from "../site.js?v=6ffc4dbaf5";
+import { py } from "../runtime.js?v=6ffc4dbaf5";
 
 const PRESETS = [
   ["n * n", "n", "range(1, 7)", ""],
