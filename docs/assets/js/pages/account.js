@@ -1,30 +1,15 @@
-import "./common.js?v=437304b0e2";
-import { $, h, SITE } from "../site.js?v=437304b0e2";
-import { progress, getClient, onAuth, onSync, syncNow, signOut, forgetDevice } from "../progress.js?v=437304b0e2";
-import { displayName, avatar } from "../user.js?v=437304b0e2";
-
-const client = await getClient().catch(() => null);
-let mode = "in"; // "in" or "up"
+import "./common.js?v=363dc0756e";
+import { $, h, toast } from "../site.js?v=363dc0756e";
+import { progress, accountsOn, onAuth, onSync, syncNow, signIn, signOut, forgetDevice } from "../progress.js?v=363dc0756e";
+import { googleError, onGoogle, loadGis, connect, hasToken } from "../google.js?v=363dc0756e";
+import { atlasFolders, folderUrl } from "../drive.js?v=363dc0756e";
+import { displayName, avatar } from "../user.js?v=363dc0756e";
 
 function message(text, kind = "info") {
   const m = $("#auth-msg");
   m.hidden = !text;
   m.textContent = text || "";
   m.className = "auth-msg is-" + kind;
-}
-
-function setMode(m) {
-  mode = m;
-  const up = m === "up";
-  $("#tab-in").setAttribute("aria-selected", String(!up));
-  $("#tab-up").setAttribute("aria-selected", String(up));
-  $("#auth-title").textContent = up ? "Create your account" : "Welcome back";
-  $("#auth-sub").textContent = up ? "Free, and it takes a minute. Your progress so far comes with you." : "Sign in to pick up where you left off.";
-  $("#name-field").hidden = !up;
-  $("#reset-btn").hidden = up;
-  $("#submit-btn").textContent = up ? "Create account" : "Sign in";
-  $("#password").autocomplete = up ? "new-password" : "current-password";
-  message("");
 }
 
 function stats() {
@@ -54,84 +39,90 @@ function deviceNote(host) {
   host.append(note);
 }
 
-if (!client) {
+// Accounts used to be kept elsewhere; progress from an old account on this device has been brought across.
+function movedNote(host, signedIn) {
+  host.querySelector(".moved-note")?.remove();
+  let moved = null;
+  try { moved = JSON.parse(localStorage.getItem("atlas.legacy.moved") || "null"); } catch { /* none */ }
+  if (!moved) return;
+  const close = h("button", { type: "button", class: "btn btn-quiet btn-sm" }, "OK");
+  const who = moved.email ? ` (${moved.email})` : "";
+  const note = h("div", { class: "panel moved-note" },
+    h("h2", { class: "mini" }, "Your old account's progress is here"),
+    h("p", {}, signedIn
+      ? `Sign-in now works through Google, and your progress is kept in your own Google Drive. Everything from your old account${who} has been added to this one.`
+      : `Sign-in now works through Google, and your progress is kept in your own Google Drive. Everything from your old account${who} is on this device now. Sign in with Google to keep it on every device.`),
+    close);
+  close.addEventListener("click", () => { try { localStorage.removeItem("atlas.legacy.moved"); } catch { /* ignore */ } note.remove(); });
+  host.prepend(note);
+}
+
+if (!accountsOn()) {
   $("#acct-off").hidden = false;
   deviceNote($("#acct-off"));
 } else {
+  loadGis().catch(() => {});   // ready before the click, so Google's window may open
   onAuth((user) => {
     $("#acct-signin").hidden = !!user;
     $("#acct-in").hidden = !user;
-    if (!user) { deviceNote($("#acct-signin")); return; }
+    if (!user) { deviceNote($("#acct-signin .auth-card")); movedNote($("#acct-signin .auth-card"), false); return; }
     $("#p-name").textContent = displayName(user);
     $("#p-email").textContent = user.email || "";
     avatar(user, $("#p-avatar"));
-    $("#name-edit").value = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || "";
+    const own = progress.get("profile:name");
+    if (document.activeElement !== $("#name-edit")) $("#name-edit").value = own || user.user_metadata.full_name || "";
+    movedNote($("#acct-in"), true);
     stats();
   });
   progress.subscribe(() => { if (progress.user()) stats(); });
+  onGoogle(() => { const e = googleError(); message(e, "error"); });
 
-  // Show whether this device's progress is saved to the account, so nothing is ever a mystery.
+  // Show whether this device's progress is saved to Drive, so nothing is ever a mystery.
   onSync((s) => {
     const dot = $("#sync-dot"), text = $("#sync-text");
     if (!dot) return;
     dot.className = "sync-dot is-" + s.status;
     const when = s.last ? new Date(s.last).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
     text.textContent = {
-      synced: `Progress saved to your account${when ? " at " + when : ""}. It appears on every device where you sign in with this email.`,
-      pending: "Saving your progress to your account…",
-      offline: `You're offline. ${s.pending} change${s.pending === 1 ? "" : "s"} will be saved to your account when you're back online.`,
-      error: `Couldn't reach your account (${s.error}). Your progress is safe on this device and will be sent when the connection works.`,
+      synced: `Progress saved to your Google Drive${when ? " at " + when : ""}. It appears on every device where you sign in with this Google account.`,
+      pending: "Saving your progress to your Google Drive…",
+      paused: "Google's sign-in lasts an hour, so syncing is paused. Press Sync now (or tap anywhere) to carry on. Your progress is safe on this device.",
+      offline: `You're offline. ${s.pending ? `${s.pending} change${s.pending === 1 ? "" : "s"} will be saved` : "Your progress will be saved"} to your Drive when you're back online.`,
+      error: `Couldn't reach your Google Drive (${s.error}). Your progress is safe on this device and will be sent when the connection works.`,
       off: "Checking your saved progress…",
     }[s.status] || "";
+    if (s.status === "synced") showFolder();
   });
-  $("#sync-now").onclick = async () => { $("#sync-now").disabled = true; await syncNow(); $("#sync-now").disabled = false; };
-
-  // Hide Google until it has been switched on in Supabase, so it never leads to an error page.
-  if (!SITE.google) { $("#google").hidden = true; document.querySelector(".auth-or").hidden = true; }
-  $("#tab-in").onclick = () => setMode("in");
-  $("#tab-up").onclick = () => setMode("up");
-  $("#eye").onclick = () => {
-    const p = $("#password"), show = p.type === "password";
-    p.type = show ? "text" : "password";
-    $("#eye").setAttribute("aria-pressed", String(show));
-    $("#eye").setAttribute("aria-label", show ? "Hide password" : "Show password");
+  $("#sync-now").onclick = async () => {
+    const b = $("#sync-now");
+    b.disabled = true;
+    if (!hasToken()) await connect();      // straight from the click, so Google's window may open
+    await syncNow();
+    b.disabled = false;
   };
   $("#google").onclick = async () => {
-    const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } });
-    if (error) message(error.message.includes("not enabled") ? "Google sign-in isn't switched on yet. Please use your email for now." : error.message, "error");
+    message("");
+    const ok = await signIn();
+    if (!ok && googleError()) message(googleError(), "error");
   };
-  $("#email-form").onsubmit = async (e) => {
+  $("#name-form").onsubmit = (e) => {
     e.preventDefault();
-    const email = $("#email").value.trim(), password = $("#password").value;
-    if (!email || !email.includes("@")) { message("Enter your email address.", "error"); $("#email").focus(); return; }
-    if (password.length < 8) { message("Your password needs at least 8 characters.", "error"); $("#password").focus(); return; }
-    const btn = $("#submit-btn"); btn.disabled = true;
-    if (mode === "in") {
-      const { error } = await client.auth.signInWithPassword({ email, password });
-      if (error) message(error.message === "Invalid login credentials" ? "That email and password don't match. Check them, or create an account." : error.message, "error");
-    } else {
-      const name = $("#name").value.trim();
-      const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: location.href, data: name ? { full_name: name } : {} } });
-      if (error) message(error.message, "error");
-      else if (!data.session) message(`Almost there. We've sent a link to ${email}. Open it to confirm your account, then sign in here.`, "ok");
-    }
-    btn.disabled = false;
-  };
-  $("#reset-btn").onclick = async () => {
-    const email = $("#email").value.trim();
-    if (!email) { message("Type your email address above first, then press Forgot password.", "error"); $("#email").focus(); return; }
-    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.href });
-    message(error ? error.message : `If ${email} has an account, a reset link is on its way.`, error ? "error" : "ok");
-  };
-  $("#name-form").onsubmit = async (e) => {
-    e.preventDefault();
-    const full_name = $("#name-edit").value.trim();
-    const { error } = await client.auth.updateUser({ data: { full_name } });
-    const { toast } = await import("../site.js?v=437304b0e2");
-    toast(error ? "Couldn't save your name. Try again." : "Name saved", error ? "info" : "ok");
+    progress.set("profile:name", $("#name-edit").value.trim());
+    toast("Name saved", "ok");
   };
   $("#signout").onclick = () => signOut();
-  if (location.hash === "#create") setMode("up");
+}
+
+let folderShown = false;
+async function showFolder() {
+  if (folderShown) return;
+  try {
+    const f = await atlasFolders();
+    const a = $("#drive-folder");
+    a.href = folderUrl(f.root);
+    a.hidden = false;
+    folderShown = true;
+  } catch { /* shown next time */ }
 }
 
 $("#export").onclick = () => {
@@ -142,6 +133,5 @@ $("#export").onclick = () => {
 $("#import").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  const { toast } = await import("../site.js?v=437304b0e2");
   try { progress.import(await f.text()); toast("Progress loaded", "ok"); } catch { toast("That file couldn't be read."); }
 };

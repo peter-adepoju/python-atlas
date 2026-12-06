@@ -1,11 +1,12 @@
 // Lesson notes: a page-like editor with Python code blocks and LaTeX maths, saved with your progress
-// (on this device, and in your account when signed in), and exported as a PDF to download or to keep in
+// (on this device, and in your own Google Drive when signed in), and exported as a PDF to download or to keep in
 // Google Drive. Images are kept apart from the note (see note-images.js); the note holds their ids.
 //
 // The editor is Quill (BSD-3-Clause), maths is KaTeX (MIT), code colours are highlight.js (BSD-3-Clause),
 // and the PDF is drawn with html2canvas and jsPDF (both MIT). They are loaded only when notes are opened.
 import { SITE, h, $, $$, toast } from "./site.js";
-import { progress, onSync } from "./progress.js";
+import { progress, onSync, signIn } from "./progress.js";
+import { gfetch, loadGis, googleError } from "./google.js";
 import { shrink, storeImage, imageUrl, uploadPending } from "./note-images.js";
 
 const VENDOR = () => SITE.root + "assets/vendor/notes/";
@@ -57,7 +58,7 @@ function showImage(node, id) {
   node._ready = imageUrl(id).then((url) => {
     node.classList.remove("is-loading");
     if (url) node.src = url;
-    else { node.classList.add("is-missing"); node.title = "This image isn't on this device. Sign in to see images from your other devices."; }
+    else { node.classList.add("is-missing"); node.title = "This image isn't on this device. Sign in with Google to see images from your other devices."; }
   }).catch(() => { node.classList.remove("is-loading"); node.classList.add("is-missing"); });
 }
 let imageReady = false;
@@ -525,7 +526,7 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
   // --- saving
   const saved = progress.get(noteKey(id));
   if (saved && saved.ops) quill.setContents({ ops: saved.ops }, "silent");
-  // Images added while signed out or offline go to the account now.
+  // Images added while signed out or offline go to Drive now.
   const ids = ((saved && saved.ops) || []).map((o) => o.insert && o.insert["note-image"] && o.insert["note-image"].id).filter(Boolean);
   if (ids.length) uploadPending(ids).catch(() => {});
   quill.history.clear();
@@ -533,8 +534,8 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
   let timer = null;
   let syncState = "";
   const showSaved = () => {
-    status.textContent = !progress.user() ? "Saved on this device" : syncState === "synced" ? "Saved to your account"
-      : syncState === "error" || syncState === "offline" ? "Saved on this device" : "Saving…";
+    status.textContent = !progress.user() ? "Saved on this device" : syncState === "synced" ? "Saved to your Drive"
+      : syncState === "pending" ? "Saving…" : "Saved on this device";
   };
   const save = () => {
     clearTimeout(timer);
@@ -666,50 +667,27 @@ export function downloadBlob(blob, name) {
 // ------------------------------------------------------------ Google Drive
 
 // Only the files this site creates are visible to it (the drive.file permission): it can't see anything
-// else in your Drive.
-const SCOPE = "https://www.googleapis.com/auth/drive.file";
+// else in your Drive. It uses the same Google sign-in as the learner's account (google.js); pressing
+// the button while signed out signs in.
 const FOLDER = "Python Atlas notes";
-const GSI = "https://accounts.google.com/gsi/client";
-let token = null; // { value, expires }
+const DRIVE_API = "https://www.googleapis.com/";
 
-function getToken() {
-  if (token && token.expires > Date.now() + 60000) return Promise.resolve(token.value);
-  const ask = () => new Promise((resolve, reject) => {
-    const client = window.google.accounts.oauth2.initTokenClient({
-      client_id: cfg.googleClientId,
-      scope: SCOPE,
-      callback: (r) => {
-        if (r.error) return reject(new Error(r.error_description || r.error));
-        token = { value: r.access_token, expires: Date.now() + (r.expires_in || 3600) * 1000 };
-        resolve(token.value);
-      },
-      error_callback: (e) => reject(new Error(e.type === "popup_closed" ? "The Google window was closed." : e.message || e.type)),
-    });
-    client.requestAccessToken({ prompt: "" });
-  });
-  // The Google window must open straight from the click, so the script is loaded in advance (see exportButtons).
-  if (window.google && window.google.accounts && window.google.accounts.oauth2) return ask();
-  return asset(GSI).then(ask);
+async function api(path, opts = {}) {
+  return gfetch(DRIVE_API + path, opts);
 }
 
-async function api(path, opts = {}, t) {
-  const res = await fetch("https://www.googleapis.com/" + path, { ...opts, headers: { Authorization: "Bearer " + t, ...(opts.headers || {}) } });
-  if (res.status === 401) token = null;
-  return res;
-}
-
-async function folderId(t) {
+async function folderId() {
   const known = localStorage.getItem("atlas.notes.folder");
   if (known) {
-    const r = await api(`drive/v3/files/${known}?fields=id,trashed`, {}, t);
+    const r = await api(`drive/v3/files/${known}?fields=id,trashed`);
     if (r.ok && !(await r.json()).trashed) return known;
   }
   const q = encodeURIComponent(`name='${FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
-  const found = await (await api(`drive/v3/files?q=${q}&fields=files(id)&spaces=drive`, {}, t)).json();
+  const found = await (await api(`drive/v3/files?q=${q}&fields=files(id)&spaces=drive`)).json();
   let id = found.files && found.files[0] && found.files[0].id;
   if (!id) {
     const r = await api("drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: FOLDER, mimeType: "application/vnd.google-apps.folder" }) }, t);
+      body: JSON.stringify({ name: FOLDER, mimeType: "application/vnd.google-apps.folder" }) });
     if (!r.ok) throw new Error("Couldn't create the folder in Google Drive.");
     id = (await r.json()).id;
   }
@@ -717,32 +695,33 @@ async function folderId(t) {
   return id;
 }
 
-/** Ask for Drive access straight away (it opens a Google window, so call it from a click). */
-export function driveSignIn() { return getToken(); }
+/** Make sure there is a Google token (it opens a Google window, so call it from a click). */
+export async function driveSignIn() {
+  if (!(await signIn())) throw new Error(googleError() || "Google sign-in didn't finish.");
+}
 
 /** Put the PDF in "Python Atlas notes" in the learner's Drive, replacing the earlier copy. Returns its link. */
 export async function saveToDrive(id, blob, name) {
-  const t = await getToken();
   const known = progress.get(fileKey(id));
   if (known && known.id) {
     const r = await api(`upload/drive/v3/files/${known.id}?uploadType=media&fields=id,webViewLink,trashed`,
-      { method: "PATCH", headers: { "Content-Type": "application/pdf" }, body: blob }, t);
+      { method: "PATCH", headers: { "Content-Type": "application/pdf" }, body: blob });
     if (r.ok) {
       const f = await r.json();
       if (!f.trashed) {
-        await api(`drive/v3/files/${known.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) }, t);
+        await api(`drive/v3/files/${known.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
         progress.set(fileKey(id), { id: f.id, link: f.webViewLink, at: Date.now() });
         return f.webViewLink;
       }
     }
   }
-  const folder = await folderId(t);
+  const folder = await folderId();
   const boundary = "atlas" + Math.random().toString(36).slice(2);
   const meta = JSON.stringify({ name, mimeType: "application/pdf", parents: [folder] });
   const body = new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`,
     blob, `\r\n--${boundary}--`]);
   const r = await api("upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink",
-    { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body }, t);
+    { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body });
   if (!r.ok) throw new Error("Google Drive didn't accept the file (" + r.status + ").");
   const f = await r.json();
   progress.set(fileKey(id), { id: f.id, link: f.webViewLink, at: Date.now() });
@@ -766,7 +745,7 @@ export function exportButtons(getEditor, { id, title, where }) {
   });
   const out = [pdfBtn];
   if (DRIVE) {
-    asset(GSI).catch(() => {});
+    loadGis().catch(() => {});
     const driveBtn = h("button", { type: "button", class: "btn btn-quiet btn-sm" }, "Save to Google Drive");
     driveBtn.addEventListener("click", async () => {
       const ed = getEditor();

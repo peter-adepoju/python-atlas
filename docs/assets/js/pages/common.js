@@ -1,12 +1,12 @@
 // Runs on every page: account link, streak, review badge and the tutor.
-import { SITE, $, h } from "../site.js?v=437304b0e2";
-import { displayName, firstName, avatar } from "../user.js?v=437304b0e2";
-import { progress, getClient, onAuth, onSync, signOut } from "../progress.js?v=437304b0e2";
-import { mountTutor } from "../tutor.js?v=437304b0e2";
-import { settings, update as updateSettings, onSettings } from "../settings.js?v=437304b0e2";
-import { initSearch } from "../search.js?v=437304b0e2";
-import { initInstall, install, onInstallable } from "../install.js?v=437304b0e2";
-import { loadCourse, nextDay } from "../resume.js?v=437304b0e2";
+import { SITE, $, h } from "../site.js?v=363dc0756e";
+import { displayName, firstName, avatar } from "../user.js?v=363dc0756e";
+import { progress, onAuth, onSync, signOut } from "../progress.js?v=363dc0756e";
+import { mountTutor } from "../tutor.js?v=363dc0756e";
+import { settings, update as updateSettings, onSettings } from "../settings.js?v=363dc0756e";
+import { initSearch } from "../search.js?v=363dc0756e";
+import { initInstall, install, onInstallable } from "../install.js?v=363dc0756e";
+import { loadCourse, nextDay } from "../resume.js?v=363dc0756e";
 
 let closeMenu = () => {};
 document.addEventListener("click", (e) => { const slot = document.getElementById("account-slot"); if (slot && !slot.contains(e.target)) closeMenu(); });
@@ -81,7 +81,6 @@ export function initCommon() {
   refresh();
   progress.subscribe(() => { refresh(); setContinue(); });
 
-  getClient().catch((e) => console.warn("Accounts unavailable:", e));
   onAuth((user) => {
     const slot = $("#account-slot");
     if (!slot) return;
@@ -94,7 +93,7 @@ export function initCommon() {
     onInstallable((ok) => { installItem.hidden = !ok; });
     onSync((st) => {
       syncLine.className = "um-sync is-" + st.status;
-      syncLine.textContent = { synced: "Progress saved to your account", pending: "Saving progress…", offline: "Offline: progress saved on this device", error: "Couldn't save to your account yet", off: "" }[st.status] || "";
+      syncLine.textContent = { synced: "Progress saved to your Google Drive", pending: "Saving progress…", paused: "Sync paused: tap anywhere to carry on", offline: "Offline: progress saved on this device", error: "Couldn't reach your Drive yet", off: "" }[st.status] || "";
     });
     const menu = h("div", { class: "user-menu", role: "menu", hidden: true },
       h("div", { class: "um-head" }, h("strong", {}, displayName(user)), h("span", {}, user.email || ""), syncLine),

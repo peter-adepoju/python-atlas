@@ -1,7 +1,7 @@
 // Venn figure: two sets drawn as overlapping circles, with every element in its region.
 // Pick an operation to light up the regions it keeps.
-import { h } from "../site.js?v=437304b0e2";
-import { py } from "../runtime.js?v=437304b0e2";
+import { h } from "../site.js?v=363dc0756e";
+import { py } from "../runtime.js?v=363dc0756e";
 
 const OPS = [
   ["a | b", "union: in either", [1, 1, 1]],

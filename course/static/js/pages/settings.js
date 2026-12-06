@@ -2,6 +2,7 @@ import "./common.js";
 import { $, h, toast } from "../site.js";
 import { settings, update, reset, onSettings, DEFAULTS } from "../settings.js";
 import { mountConsoles } from "../console.js";
+import { keyForm, geminiKey, setGeminiKey } from "../gemini-ui.js";
 
 const GROUPS = [
   ["Appearance", [
@@ -47,6 +48,25 @@ function draw() {
 }
 draw();
 onSettings(draw);
+
+// The tutor's Gemini key, kept on this device only.
+function drawKey() {
+  const body = $("#tutor-key-body");
+  const key = geminiKey();
+  if (key) {
+    const remove = h("button", { type: "button", class: "btn btn-quiet" }, "Remove the key");
+    remove.addEventListener("click", () => { setGeminiKey(""); toast("Key removed from this device"); });
+    body.replaceChildren(
+      h("p", { class: "setting-d" }, `The tutor is using your Gemini key ending in ${key.slice(-4)}. It's kept on this device only; add it on your other devices too.`),
+      remove);
+  } else {
+    body.replaceChildren(
+      h("p", { class: "setting-d" }, "The tutor answers with Google Gemini, using your own free key. Add one here to switch it on."),
+      keyForm());
+  }
+}
+drawKey();
+addEventListener("atlas:gemini-key", drawKey);
 $("#reset-settings").onclick = () => { reset(); toast("Settings restored"); };
 void DEFAULTS;
 

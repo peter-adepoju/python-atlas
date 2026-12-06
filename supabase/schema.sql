@@ -1,4 +1,5 @@
--- Python Atlas: database setup. Run once in Supabase: SQL Editor → New query → paste → Run.
+-- Python Atlas: the old database setup (Supabase), kept for reference. Since December 2026 the site
+-- needs no database: progress is kept in each learner's own Google Drive (see SETUP.md).
 
 -- Learner progress: one row per item (exercise, quiz, day, review card, script, activity day).
 create table if not exists public.progress (

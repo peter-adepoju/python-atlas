@@ -1,7 +1,41 @@
-// The tutor: a chat panel that knows which lesson you're on and what your code is doing.
-import { h, $, SITE, pageData, escapeHtml } from "./site.js?v=437304b0e2";
-import { getClient, progress } from "./progress.js?v=437304b0e2";
-import { settings, onSettings } from "./settings.js?v=437304b0e2";
+// The tutor: a chat panel that knows which lesson you're on and what your code is doing. It asks Google
+// Gemini with the learner's own key (gemini.js), straight from the browser; there is no server.
+import { h, pageData, escapeHtml } from "./site.js?v=363dc0756e";
+import { settings, onSettings } from "./settings.js?v=363dc0756e";
+import { geminiKey, askGemini, TutorError, ASK_PROBLEM, keyForm } from "./gemini-ui.js?v=363dc0756e";
+
+const SYSTEM = `You are the tutor inside Python Atlas, a course that takes complete beginners to mastery of Python.
+
+Voice:
+- Start with the answer. No greeting, no praise, no comment on the question ("Great question", "Brilliant", "Good thinking" and the like are banned).
+- Be precise and technically correct, in plain words. Name real things: say "Python raises a NameError because it looks for a variable called Hello", never "Python gets confused". Never say Python thinks, feels or gets confused.
+- Short: usually two to four short paragraphs. No headings. No closing pep talk or "Happy coding".
+- British spelling. Never use em dashes or en dashes; use commas, colons or full stops instead.
+
+How you help:
+- Teach; don't do the work. For exercises, give the smallest useful hint first, or ask one guiding question. Show a full solution only if the learner explicitly asks after trying, then explain it line by line.
+- Use only ideas from the learner's current lesson or earlier, unless they ask for more.
+- When they share an error, say what the error type means, which line it points to, and what to check.
+- Point them to the course's tools where useful: predict the output before running, press X-ray and watch a line, trace the variables by hand.
+- Code examples are short Python 3 in fenced code blocks.
+- Stay on programming, Python, computer science and studying. Briefly decline anything else.
+- Never claim to have run code. If unsure, say so and suggest how they can test it.`;
+
+const clip = (x, n) => String(x == null ? "" : x).slice(0, n);
+function systemFor(c) {
+  const context = [
+    c.lesson && `The learner is on: ${clip(c.lesson, 200)}.`,
+    c.task && `The task they're working on:\n${clip(c.task, 1500)}`,
+    c.code && `Their code:\n\`\`\`python\n${clip(c.code, 4000)}\n\`\`\``,
+    c.error && `The error they got:\n${clip(c.error, 1500)}`,
+    c.output && `Output before the error:\n${clip(c.output, 800)}`,
+  ].filter(Boolean).join("\n\n");
+  return context ? `${SYSTEM}\n\nContext for this question (from the course, not from the learner):\n${context}` : SYSTEM;
+}
+// The house style, enforced on the reply too.
+const tidy = (text) => text
+  .replace(/\s*[\u2014\u2013]\s*/g, ", ")
+  .replace(/^[^.!?\n]{0,40}\b(?:great|good|brilliant|excellent|fantastic|wonderful|smart|lovely)\b[^.!?\n]{0,40}\b(?:question|thinking|start|point)\b[^.!?\n]{0,40}[.!]\s*/i, "");
 
 let panel, log, field, pending = null;
 const history = [];
@@ -28,33 +62,39 @@ function lessonContext() {
   return d ? { lesson: `Week ${d.week}, Day ${d.day}: ${d.title}` } : { lesson: document.title };
 }
 
-async function send(text, attach) {
+async function send(text, attach, repeat = false) {
   if (!text.trim()) return;
-  say("user", text);
+  if (!repeat) say("user", text);
   history.push({ role: "user", content: text });
+  if (!geminiKey()) {
+    history.pop();
+    askForKey(text, attach);
+    return;
+  }
   const thinking = say("sys", "Thinking…");
-  const client = await getClient();
-  if (!client) {
+  try {
+    const messages = history.slice(-12).map((m) => ({ role: m.role, content: clip(m.content, 4000) }));
+    const reply = tidy(await askGemini(systemFor({ ...lessonContext(), ...(attach || {}) }), messages));
+    history.push({ role: "assistant", content: reply });
     thinking.remove();
-    say("bot", "The AI tutor isn't switched on for this site yet. Meanwhile, try this: explain your code out loud, one line at a time, to an imaginary friend: say what each line does and what every variable holds. Then press **X-ray** and compare your story with what Python actually did. The line where they disagree is where the bug is.");
-    return;
-  }
-  if (!progress.user()) {
+    say("bot", reply);
+  } catch (e) {
     thinking.remove();
-    say("bot", "Please sign in (top right of the page) to use the tutor. Signing in keeps the free service fair for everyone.");
-    return;
+    history.pop();
+    if (e instanceof TutorError && e.reason === "nokey") { askForKey(text, attach); return; }
+    say("bot", e instanceof TutorError ? ASK_PROBLEM[e.reason] : "The tutor couldn't answer just now. Try again in a minute.");
   }
-  const { data, error } = await client.functions.invoke("tutor", {
-    body: { messages: history.slice(-12), context: { ...lessonContext(), ...(attach || {}) } },
-  });
-  thinking.remove();
-  if (error || !data || data.error) {
-    const msg = (data && data.error) || (error && error.message) || "unknown error";
-    say("bot", msg.includes("limit") ? msg : "The tutor couldn't answer just now (" + msg + "). Try again in a minute.");
-    return;
-  }
-  history.push({ role: "assistant", content: data.reply });
-  say("bot", data.reply);
+}
+
+// No key yet: explain, and let the learner add one here. Their question is asked once it's saved.
+function askForKey(text, attach) {
+  log.querySelectorAll(".tutor-key").forEach((x) => x.remove());
+  const box = h("div", { class: "tm tm-bot tutor-key" },
+    h("p", {}, "The tutor uses Google Gemini with your own free key, so it costs you nothing and nobody else's limit runs out. It takes about a minute:"),
+    keyForm({ compact: true, onSaved: () => { box.remove(); say("sys", "Key saved. Asking your question…"); send(text, attach, true); } }));
+  log.append(box);
+  log.scrollTop = log.scrollHeight;
+  box.querySelector("input")?.focus();
 }
 
 let tutorFab = null;
