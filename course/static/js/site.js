@@ -7,9 +7,6 @@ export const SITE = {
   version: (document.querySelector('meta[name="site-version"]') || {}).content || "1",
   pyodide: cfg.pyodideIndexURL || "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/",
   googleClientId: cfg.googleClientId || "",
-  // Only to bring old accounts across once (see legacy-account.js).
-  supabaseUrl: cfg.supabaseUrl || "",
-  supabaseKey: cfg.supabaseAnonKey || "",
   tutor: cfg.tutorEnabled !== false,
   name: cfg.courseName || "Python Atlas",
 };

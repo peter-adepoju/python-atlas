@@ -2,9 +2,9 @@
 // this browser's IndexedDB (which has far more room than the progress store) and, when the learner
 // is signed in, in the "images" folder of "Python Atlas" in their own Google Drive, so it follows the
 // note to their other devices. Each image is made small before it is kept.
-import { progress } from "./progress.js?v=363dc0756e";
-import { hasToken, AuthNeeded } from "./google.js?v=363dc0756e";
-import { atlasFolders, findFiles, download, createFile, escapeQuery } from "./drive.js?v=363dc0756e";
+import { progress } from "./progress.js?v=461e8854da";
+import { hasToken, AuthNeeded } from "./google.js?v=461e8854da";
+import { atlasFolders, findFiles, download, createFile, escapeQuery } from "./drive.js?v=461e8854da";
 
 const DB = "atlas-notes", STORE = "images";
 const MAX_SIDE = 1600;          // longest side, in pixels

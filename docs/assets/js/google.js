@@ -3,7 +3,7 @@
 // lasts about an hour, and the site asks for a new one when it runs out. Browsers only allow Google's
 // small window straight after a tap or click, so a new token is asked for on the learner's next tap.
 // The client ID in config.js is public by design. Nothing secret is stored.
-import { SITE } from "./site.js?v=363dc0756e";
+import { SITE } from "./site.js?v=461e8854da";
 
 const SCOPES = ["openid", "email", "profile", "https://www.googleapis.com/auth/drive.file"];
 const LS = { account: "atlas.g.account", token: "atlas.g.token" };

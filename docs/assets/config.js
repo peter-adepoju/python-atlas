@@ -10,8 +10,4 @@ window.COURSE_CONFIG = {
   pyodideIndexURL: "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/",
   // The tutor uses each learner's own Gemini key (see gemini.js). False hides it.
   tutorEnabled: true,
-  // Accounts used to be kept with Supabase. These public values only let a device that is still signed
-  // in that way bring its progress across, once. They can be removed when nobody needs that any more.
-  supabaseUrl: "https://nuphuxycxucoeiwaaarf.supabase.co",
-  supabaseAnonKey: "sb_publishable_pZK1DAZ1wH4c2sr_Q1ulbg_mQu24fJf",
 };

@@ -1,8 +1,8 @@
-import "./common.js?v=363dc0756e";
-import { $, h, toast } from "../site.js?v=363dc0756e";
-import { settings, update, reset, onSettings, DEFAULTS } from "../settings.js?v=363dc0756e";
-import { mountConsoles } from "../console.js?v=363dc0756e";
-import { keyForm, geminiKey, setGeminiKey } from "../gemini-ui.js?v=363dc0756e";
+import "./common.js?v=461e8854da";
+import { $, h, toast } from "../site.js?v=461e8854da";
+import { settings, update, reset, onSettings, DEFAULTS } from "../settings.js?v=461e8854da";
+import { mountConsoles } from "../console.js?v=461e8854da";
+import { keyForm, geminiKey, setGeminiKey } from "../gemini-ui.js?v=461e8854da";
 
 const GROUPS = [
   ["Appearance", [

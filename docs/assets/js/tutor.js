@@ -1,8 +1,8 @@
 // The tutor: a chat panel that knows which lesson you're on and what your code is doing. It asks Google
 // Gemini with the learner's own key (gemini.js), straight from the browser; there is no server.
-import { h, pageData, escapeHtml } from "./site.js?v=363dc0756e";
-import { settings, onSettings } from "./settings.js?v=363dc0756e";
-import { geminiKey, askGemini, TutorError, ASK_PROBLEM, keyForm } from "./gemini-ui.js?v=363dc0756e";
+import { h, pageData, escapeHtml } from "./site.js?v=461e8854da";
+import { settings, onSettings } from "./settings.js?v=461e8854da";
+import { geminiKey, askGemini, TutorError, ASK_PROBLEM, keyForm } from "./gemini-ui.js?v=461e8854da";
 
 const SYSTEM = `You are the tutor inside Python Atlas, a course that takes complete beginners to mastery of Python.
 
