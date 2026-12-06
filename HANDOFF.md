@@ -4,7 +4,7 @@ Read this whole file before writing anything. It replaces a long conversation in
 
 ## 1. The project in one paragraph
 
-Python Atlas is a free, 104-week course by Peter Oluwafemi Adepoju that takes a complete beginner to senior level. It's a static site (GitHub Pages, from `docs/`) built by `course/build.py` from Markdown lessons in `course/content/wNNN/dD.md`. Every page runs Python in the browser with Pyodide: examples run, exercises are checked by hidden tests, and there are interactive widgets, quizzes, spaced review and optional accounts (Supabase). Six lesson days a week, about 3 hours each; Day 6 is a "Forge" day. The plan for every week is in `course/curriculum.py`.
+Python Atlas is a free, 104-week course by Peter Oluwafemi Adepoju that takes a complete beginner to senior level. It's a static site (GitHub Pages, from `docs/`) built by `course/build.py` from Markdown lessons in `course/content/wNNN/dD.md`. Every page runs Python in the browser with Pyodide: examples run, exercises are checked by hidden tests, and there are interactive widgets, quizzes, spaced review and optional sign-in with Google (progress kept in the learner's own Google Drive; see SETUP.md). Six lesson days a week, about 3 hours each; Day 6 is a "Forge" day. The plan for every week is in `course/curriculum.py`.
 
 - Repo: https://github.com/peter-adepoju/python-atlas (the old name `Intro-to-Python-Course` redirects; set `git remote set-url origin https://github.com/peter-adepoju/python-atlas.git` if you see "This repository moved").
 - Site: https://peter-adepoju.github.io/python-atlas/

@@ -1,7 +1,7 @@
 // Python Atlas service worker: makes the site installable as an app and usable offline.
 // Pages: network first (always fresh when online), falling back to the saved copy.
 // Site files and Python itself: saved after the first use, so lessons open and run offline.
-const VERSION = "437304b0e2";
+const VERSION = "363dc0756e";
 const SITE = "atlas-site-" + VERSION;
 const PYTHON = "atlas-python-v1";
 const CORE = ["./", "index.html", "map.html", "review.html", "playground.html", "offline.html",
@@ -42,7 +42,6 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.hostname.endsWith("supabase.co")) return;           // accounts and the tutor: always live
   if (url.hostname === "cdn.jsdelivr.net" && url.pathname.includes("/pyodide/")) { e.respondWith(cacheFirst(req, PYTHON)); return; }
   if (url.origin !== location.origin) return;
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) { e.respondWith(networkFirst(req)); return; }

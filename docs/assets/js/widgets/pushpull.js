@@ -1,6 +1,6 @@
 // Local and remote: your repository and its copy on GitHub, side by side. Commit, push, let a
 // teammate push, then pull, and watch "ahead" and "behind" change.
-import { h } from "../site.js?v=437304b0e2";
+import { h } from "../site.js?v=363dc0756e";
 
 export default function pushpull(el) {
   let local, remote, n, msg;

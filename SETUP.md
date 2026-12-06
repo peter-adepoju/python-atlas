@@ -1,6 +1,6 @@
 # Setting up Python Atlas
 
-The site works straight away on GitHub Pages with no accounts: lessons, the Python console, X-ray, exercises, quizzes, review and the playground all run in the learner's browser, and progress is saved on their device. This guide switches on the optional parts: **accounts** (progress on every device) and the **AI tutor**. Everything uses free tiers.
+The site works straight away on GitHub Pages with no sign-in: lessons, the Python console, X-ray, exercises, quizzes, review and the playground all run in the learner's browser, and progress is saved on their device. There is no server and no database. This guide switches on the optional parts: **sign-in with Google** (progress kept in each learner's own Google Drive, on every device) and the **AI tutor** (each learner's own free Gemini key). Both are free.
 
 ## 1. Publish the site (GitHub Pages)
 
@@ -10,43 +10,30 @@ The site works straight away on GitHub Pages with no accounts: lessons, the Pyth
 
 The workflow in `.github/workflows/build.yml` rebuilds `docs/` whenever anything in `course/` changes, after checking every exercise.
 
-## 2. Accounts with Supabase
+## 2. Sign-in with Google (progress in the learner's Drive)
 
-1. Create a free project at [supabase.com](https://supabase.com). (You can reuse the MAMBA project, but a separate one keeps the two courses' users apart.)
-2. **SQL Editor → New query**: paste all of `supabase/schema.sql` and press **Run**.
-3. **Project Settings → API**: copy the **Project URL** and the **anon public** key into `course/static/config.js`:
+Sign-in runs entirely in the browser with Google Identity Services (`course/static/js/google.js`), the same way as Cadence. Each device keeps its own file in a "Python Atlas/sync" folder in the learner's Drive and reads the other devices' files; the newest value of each key wins (`course/static/js/progress.js`). Note images go to "Python Atlas/images" (`note-images.js`). The `drive.file` permission means the site only ever sees files it made.
 
-   ```js
-   supabaseUrl: "https://xxxx.supabase.co",
-   supabaseAnonKey: "eyJ...",
-   ```
+1. In [Google Cloud Console](https://console.cloud.google.com/): create a project, then **APIs & Services → Library**: switch on the **Google Drive API**.
+2. **Google Auth Platform → Branding / Audience**: fill in the app name and support email. Under **Audience**, press **Publish app** so it is "In production" (while it says "Testing", only the test users listed there can sign in, and their sign-in stops working after 7 days). The scopes used (`openid`, `email`, `profile`, `drive.file`) are not sensitive, so Google doesn't need to review the app.
+3. **Data Access**: add the scopes `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` and `.../auth/drive.file`.
+4. **Clients → Create client**, type **Web application**. Under **Authorised JavaScript origins** add `https://peter-adepoju.github.io` (and `http://localhost:8000` for testing). No redirect URI is needed.
+5. Copy the **client ID** into `course/static/config.js` as `googleClientId`. A client ID is public. The client secret is never used; don't put it anywhere.
 
-   The anon key is designed to be public; the database rules in `schema.sql` make sure each learner can only read and write their own rows.
-4. **Authentication → URL Configuration**:
-   - Site URL: `https://peter-adepoju.github.io/python-atlas/`
-   - Redirect URLs: add `https://peter-adepoju.github.io/python-atlas/**`
-5. **Authentication → Providers → Email**: leave on. Confirming email addresses is recommended.
-6. **Google sign-in** (optional): in Google Cloud Console create an OAuth client (type: Web application) with the redirect URI that Supabase shows under **Authentication → Providers → Google**, then paste the client ID and secret into Supabase and switch Google on.
-
-Commit `config.js`; the workflow rebuilds the site.
+Commit `config.js`; the workflow rebuilds the site. Google's sign-in lasts about an hour without a server, so the site asks again on the learner's next tap (a Google window flashes open and closes).
 
 ## 3. The AI tutor
 
-The tutor is a Supabase Edge Function (`supabase/functions/tutor`) that calls a free language-model API. Learners must be signed in to use it, and each has a daily limit (40 by default) so a free quota is shared fairly.
+The tutor calls Google Gemini straight from the browser with each learner's own key (`course/static/js/gemini.js`). A learner creates a free key at [Google AI Studio](https://aistudio.google.com/apikey) and pastes it in the tutor panel or in **Settings → AI tutor**; it is kept on that device only. Nothing needs setting up for the site. Set `tutorEnabled: false` in `config.js` to hide the tutor.
 
-1. Get a free API key from [Google AI Studio](https://aistudio.google.com/apikey). Check there which models your key can use for free.
-2. In Supabase: **Edge Functions → Deploy a new function → Via editor**, name it `tutor`, paste `supabase/functions/tutor/index.ts`, deploy. (Or with the Supabase CLI: `supabase functions deploy tutor`.)
-3. **Edge Functions → Secrets**, add:
-   - `GEMINI_API_KEY`: your key
-   - `GEMINI_MODEL` (optional): a free model id from AI Studio; the default is `gemini-flash-lite-latest`
-   - `DAILY_LIMIT` (optional): questions per learner per day
-4. Optional fallback for when Gemini's free quota runs out: any OpenAI-compatible API with a free tier (for example Groq or OpenRouter's free models). Set `FALLBACK_API_URL`, `FALLBACK_API_KEY` and `FALLBACK_MODEL` (a model name from that provider's current list).
+Things to know about free keys:
 
-Things to know about free tiers:
+- Gemini Flash-Lite is tried first because its free allowance is largest; Flash is the second choice. The limits are Google's, per key.
+- Google may use free-tier prompts to improve its products, and its free tier isn't offered in every country. The tutor only sends the learner's question, the lesson name and the code or error they chose to share.
 
-- Free quotas are small and change often. With many learners, raise the limit by adding a paid key later; nothing else changes.
-- Google may use free-tier prompts to improve its products, and its free tier isn't offered for users in the EEA, Switzerland or the UK. The tutor only sends the learner's question, the lesson name and the code/error they chose to share.
-- If no tutor is configured, the tutor panel still offers a structured "explain it line by line" routine instead of failing.
+## Earlier accounts (Supabase)
+
+Until December 2026 accounts lived in Supabase. `legacy-account.js` brings a device that is still signed in that way across once (its progress and note images), using the public URL and publishable key left in `config.js`. When nobody needs that any more, remove those two values from `config.js` and `legacy-account.js`, and delete the Supabase project. `supabase/` keeps the old schema and tutor function for reference.
 
 ## 4. Running it on your own computer
 

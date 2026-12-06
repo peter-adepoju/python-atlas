@@ -1,12 +1,14 @@
 // Images in lesson notes. A note only holds a short id for each image; the image itself is kept in
 // this browser's IndexedDB (which has far more room than the progress store) and, when the learner
-// is signed in, in their own private folder of the "note-images" bucket in Supabase Storage, so it
-// follows the note to their other devices. Each image is made small before it is kept.
-import { progress, getClient } from "./progress.js";
+// is signed in, in the "images" folder of "Python Atlas" in their own Google Drive, so it follows the
+// note to their other devices. Each image is made small before it is kept.
+import { progress } from "./progress.js";
+import { hasToken, AuthNeeded } from "./google.js";
+import { atlasFolders, findFiles, download, createFile, escapeQuery } from "./drive.js";
 
-const DB = "atlas-notes", STORE = "images", BUCKET = "note-images";
+const DB = "atlas-notes", STORE = "images";
 const MAX_SIDE = 1600;          // longest side, in pixels
-const TARGET = 450 * 1024;      // aim for at most this many bytes (the bucket allows 1 MB)
+const TARGET = 450 * 1024;      // aim for at most this many bytes
 
 let opening = null;
 function db() {
@@ -34,7 +36,7 @@ const putLocal = (id, rec) => tx("readwrite", (s) => s.put(rec, id));
 const localIds = () => tx("readonly", (s) => s.getAllKeys()).catch(() => []);
 
 const newId = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
-const remotePath = (uid, id) => `${uid}/${id}`;
+const fileName = (id, blob) => `${id}.${(blob.type || "image/webp").split("/")[1] || "webp"}`;
 
 const toBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 
@@ -64,7 +66,7 @@ export async function shrink(file) {
   return best;
 }
 
-/** Keep a (small) image and return its id. It is sent to the account in the background. */
+/** Keep a (small) image and return its id. It is sent to Drive in the background. */
 export async function storeImage(blob) {
   const id = newId();
   await putLocal(id, { blob, at: Date.now(), synced: false });
@@ -72,42 +74,48 @@ export async function storeImage(blob) {
   return id;
 }
 
+/** Keep an image that already has an id (brought across from the old accounts). */
+export async function keepImage(id, blob) {
+  await putLocal(id, { blob, at: Date.now(), synced: false });
+  upload(id).catch(() => {});
+}
+export const hasLocal = async (id) => !!(await getLocal(id));
+
 async function upload(id) {
   const rec = await getLocal(id);
   if (!rec || rec.synced) return;
-  const client = await getClient();     // also loads the sign-in session
-  const user = progress.user();
-  if (!client || !user) return;
-  const { error } = await client.storage.from(BUCKET)
-    .upload(remotePath(user.id, id), rec.blob, { contentType: rec.blob.type || "image/webp", upsert: true });
-  if (error) throw error;
+  if (!progress.user() || !hasToken()) return;      // sent later, after the next sync
+  const f = await atlasFolders();
+  // Already there (sent by another tab, or before this device forgot it)?
+  const there = await findFiles(`'${f.images}' in parents and trashed=false and appProperties has { key='image' and value='${escapeQuery(id)}' }`);
+  if (!there.length) await createFile(fileName(id, rec.blob), f.images, rec.blob, { atlas: "image", image: id });
   await putLocal(id, { ...rec, synced: true });
 }
 
 /** Send any images kept while signed out or offline, now that the learner is signed in. */
 export async function uploadPending(ids) {
-  if (!(await getClient()) || !progress.user()) return;
+  if (!progress.user() || !hasToken()) return;
   for (const id of ids || await localIds()) {
-    try { await upload(id); } catch { /* try again next time */ }
+    try { await upload(id); } catch (e) { if (e instanceof AuthNeeded) return; /* else try again next time */ }
   }
 }
 
 const urls = new Map();
-/** A URL for the image, from this device or else from the account. Null if it can't be found. */
+/** A URL for the image, from this device or else from Drive. Null if it can't be found. */
 export function imageUrl(id) {
   if (!urls.has(id)) {
     urls.set(id, (async () => {
       let rec = await getLocal(id);
-      if (!rec) {
-        const client = await getClient();
-        const user = progress.user();
-        if (client && user) {
-          const { data, error } = await client.storage.from(BUCKET).download(remotePath(user.id, id));
-          if (!error && data) {
-            rec = { blob: data, at: Date.now(), synced: true };
+      if (!rec && progress.user() && hasToken()) {
+        try {
+          const f = await atlasFolders();
+          const found = await findFiles(`'${f.images}' in parents and trashed=false and appProperties has { key='image' and value='${escapeQuery(id)}' }`);
+          if (found.length) {
+            const blob = await (await download(found[0].id)).blob();
+            rec = { blob, at: Date.now(), synced: true };
             putLocal(id, rec).catch(() => {});
           }
-        }
+        } catch { /* not reachable now */ }
       }
       if (!rec) { urls.delete(id); return null; }
       return URL.createObjectURL(rec.blob);
