@@ -364,10 +364,14 @@ addEventListener("storage", (e) => {
 setInterval(() => { if (document.visibilityState === "visible") maybeSync(); }, 120000);
 if (user) setTimeout(() => syncNow(), 0);
 
-// Accounts used to be kept with Supabase. A device still signed in that way brings its progress
-// (and its note images) across once, then forgets the old sign-in. See legacy-account.js.
+// Before December 2026 accounts had their own space on the device ("atlas.progress.u.<id>", with an
+// "sb-...-auth-token" sign-in). That service is closed; any such copy joins this device's progress once.
 try {
-  for (let i = 0; i < localStorage.length; i++) {
-    if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { import("./legacy-account.js").then((m) => m.bringAcross()).catch(() => {}); break; }
+  const old = Object.keys(localStorage).filter((k) => /^atlas\.progress\.u\.[^.]+$/.test(k));
+  for (const k of old) {
+    try { mergeIn(JSON.parse(localStorage.getItem(k) || "{}")); } catch { /* unreadable: skip */ }
+    localStorage.removeItem(k);
+    localStorage.removeItem(k + ".dirty");
   }
+  for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k);
 } catch { /* storage blocked */ }

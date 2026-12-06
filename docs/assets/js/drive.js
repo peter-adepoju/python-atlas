@@ -1,7 +1,7 @@
 // A small Google Drive client (adapted from Cadence's). With the drive.file permission the site can only
 // see the files it made, never the rest of the learner's Drive. Everything lives in a "Python Atlas"
 // folder they can open themselves: "sync" holds one progress file per device, "images" the note images.
-import { gfetch, gjson, googleAccount, AuthNeeded } from "./google.js?v=363dc0756e";
+import { gfetch, gjson, googleAccount, AuthNeeded } from "./google.js?v=461e8854da";
 
 const API = "https://www.googleapis.com/drive/v3";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3";

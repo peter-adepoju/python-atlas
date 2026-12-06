@@ -1,6 +1,6 @@
 // print() with sep and end: see every space and newline it writes.
-import { h } from "../site.js?v=363dc0756e";
-import { py } from "../runtime.js?v=363dc0756e";
+import { h } from "../site.js?v=461e8854da";
+import { py } from "../runtime.js?v=461e8854da";
 
 export default function printlab(el, { values = "'Ada', 36, 'London'", sep = "", end = "" } = {}) {
   const vIn = h("input", { class: "w-input", value: values, spellcheck: "false", style: "flex:1 1 220px", "aria-label": "Values to print" });

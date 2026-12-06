@@ -12,9 +12,9 @@
 // Drive ("device-<id>.json", the whole progress store) and reads the other devices' files. Only one
 // device ever writes a given file, so devices can't overwrite each other. Every key carries the time
 // it was last changed, and merging keeps the newest value of each key.
-import { today } from "./site.js?v=363dc0756e";
-import { googleAccount, googleReady, onGoogle, connect, disconnect, hasToken, AuthNeeded, resumeOnNextTap } from "./google.js?v=363dc0756e";
-import { atlasFolders, forgetFolders, findFiles, download, createFile, updateFile, trashFile } from "./drive.js?v=363dc0756e";
+import { today } from "./site.js?v=461e8854da";
+import { googleAccount, googleReady, onGoogle, connect, disconnect, hasToken, AuthNeeded, resumeOnNextTap } from "./google.js?v=461e8854da";
+import { atlasFolders, forgetFolders, findFiles, download, createFile, updateFile, trashFile } from "./drive.js?v=461e8854da";
 
 const GUEST = "atlas.progress.guest";
 const LEGACY = "atlas.progress.v1";   // the old signed-out space, kept on the device until sign-in
@@ -248,7 +248,7 @@ async function runOnce() {
     setSync("synced");
     afterSync.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
     // Note images kept while signed out or offline go to Drive now (a small module, loaded once).
-    import("./note-images.js?v=363dc0756e").then((m) => m.uploadPending()).catch(() => {});
+    import("./note-images.js?v=461e8854da").then((m) => m.uploadPending()).catch(() => {});
   } catch (e) {
     if (e instanceof AuthNeeded) { setSync("paused"); resumeOnNextTap(() => syncNow()); return; }
     if (navigator.onLine === false || e instanceof TypeError) { setSync("offline"); return; }
@@ -364,10 +364,14 @@ addEventListener("storage", (e) => {
 setInterval(() => { if (document.visibilityState === "visible") maybeSync(); }, 120000);
 if (user) setTimeout(() => syncNow(), 0);
 
-// Accounts used to be kept with Supabase. A device still signed in that way brings its progress
-// (and its note images) across once, then forgets the old sign-in. See legacy-account.js.
+// Before December 2026 accounts had their own space on the device ("atlas.progress.u.<id>", with an
+// "sb-...-auth-token" sign-in). That service is closed; any such copy joins this device's progress once.
 try {
-  for (let i = 0; i < localStorage.length; i++) {
-    if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { import("./legacy-account.js?v=363dc0756e").then((m) => m.bringAcross()).catch(() => {}); break; }
+  const old = Object.keys(localStorage).filter((k) => /^atlas\.progress\.u\.[^.]+$/.test(k));
+  for (const k of old) {
+    try { mergeIn(JSON.parse(localStorage.getItem(k) || "{}")); } catch { /* unreadable: skip */ }
+    localStorage.removeItem(k);
+    localStorage.removeItem(k + ".dirty");
   }
+  for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k);
 } catch { /* storage blocked */ }

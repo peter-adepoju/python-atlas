@@ -1,7 +1,7 @@
 // Recursion figure: step through every call and return of a recursive function.
 // Left: the call stack (the calls still waiting). Right: the tree of every call so far.
-import { h } from "../site.js?v=363dc0756e";
-import { py } from "../runtime.js?v=363dc0756e";
+import { h } from "../site.js?v=461e8854da";
+import { py } from "../runtime.js?v=461e8854da";
 
 export default function calltree(el, { code, call, calls = [] }) {
   const area = h("textarea", { class: "w-input", spellcheck: "false", rows: Math.max(4, code.split("\n").length), style: "width:100%;font-family:var(--f-code);line-height:1.55;resize:vertical", "aria-label": "Function" });

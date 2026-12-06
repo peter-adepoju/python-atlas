@@ -1,9 +1,9 @@
-import "./common.js?v=363dc0756e";
-import { $, h, toast } from "../site.js?v=363dc0756e";
-import { progress, accountsOn, onAuth, onSync, syncNow, signIn, signOut, forgetDevice } from "../progress.js?v=363dc0756e";
-import { googleError, onGoogle, loadGis, connect, hasToken } from "../google.js?v=363dc0756e";
-import { atlasFolders, folderUrl } from "../drive.js?v=363dc0756e";
-import { displayName, avatar } from "../user.js?v=363dc0756e";
+import "./common.js?v=461e8854da";
+import { $, h, toast } from "../site.js?v=461e8854da";
+import { progress, accountsOn, onAuth, onSync, syncNow, signIn, signOut, forgetDevice } from "../progress.js?v=461e8854da";
+import { googleError, onGoogle, loadGis, connect, hasToken } from "../google.js?v=461e8854da";
+import { atlasFolders, folderUrl } from "../drive.js?v=461e8854da";
+import { displayName, avatar } from "../user.js?v=461e8854da";
 
 function message(text, kind = "info") {
   const m = $("#auth-msg");
@@ -39,24 +39,6 @@ function deviceNote(host) {
   host.append(note);
 }
 
-// Accounts used to be kept elsewhere; progress from an old account on this device has been brought across.
-function movedNote(host, signedIn) {
-  host.querySelector(".moved-note")?.remove();
-  let moved = null;
-  try { moved = JSON.parse(localStorage.getItem("atlas.legacy.moved") || "null"); } catch { /* none */ }
-  if (!moved) return;
-  const close = h("button", { type: "button", class: "btn btn-quiet btn-sm" }, "OK");
-  const who = moved.email ? ` (${moved.email})` : "";
-  const note = h("div", { class: "panel moved-note" },
-    h("h2", { class: "mini" }, "Your old account's progress is here"),
-    h("p", {}, signedIn
-      ? `Sign-in now works through Google, and your progress is kept in your own Google Drive. Everything from your old account${who} has been added to this one.`
-      : `Sign-in now works through Google, and your progress is kept in your own Google Drive. Everything from your old account${who} is on this device now. Sign in with Google to keep it on every device.`),
-    close);
-  close.addEventListener("click", () => { try { localStorage.removeItem("atlas.legacy.moved"); } catch { /* ignore */ } note.remove(); });
-  host.prepend(note);
-}
-
 if (!accountsOn()) {
   $("#acct-off").hidden = false;
   deviceNote($("#acct-off"));
@@ -65,13 +47,12 @@ if (!accountsOn()) {
   onAuth((user) => {
     $("#acct-signin").hidden = !!user;
     $("#acct-in").hidden = !user;
-    if (!user) { deviceNote($("#acct-signin .auth-card")); movedNote($("#acct-signin .auth-card"), false); return; }
+    if (!user) { deviceNote($("#acct-signin .auth-card")); return; }
     $("#p-name").textContent = displayName(user);
     $("#p-email").textContent = user.email || "";
     avatar(user, $("#p-avatar"));
     const own = progress.get("profile:name");
     if (document.activeElement !== $("#name-edit")) $("#name-edit").value = own || user.user_metadata.full_name || "";
-    movedNote($("#acct-in"), true);
     stats();
   });
   progress.subscribe(() => { if (progress.user()) stats(); });

@@ -1,7 +1,7 @@
 // The form for adding a Gemini key (in the tutor panel and on the settings page).
-import { h } from "./site.js?v=363dc0756e";
-import { AI_STUDIO_URL, KEY_PROBLEM, checkKey, setGeminiKey } from "./gemini.js?v=363dc0756e";
-export { geminiKey, setGeminiKey, askGemini, TutorError, ASK_PROBLEM } from "./gemini.js?v=363dc0756e";
+import { h } from "./site.js?v=461e8854da";
+import { AI_STUDIO_URL, KEY_PROBLEM, checkKey, setGeminiKey } from "./gemini.js?v=461e8854da";
+export { geminiKey, setGeminiKey, askGemini, TutorError, ASK_PROBLEM } from "./gemini.js?v=461e8854da";
 
 export function keyForm({ compact = false, onSaved } = {}) {
   const input = h("input", { type: "password", class: "w-input gk-input", autocomplete: "off", spellcheck: "false",

@@ -31,10 +31,6 @@ Things to know about free keys:
 - Gemini Flash-Lite is tried first because its free allowance is largest; Flash is the second choice. The limits are Google's, per key.
 - Google may use free-tier prompts to improve its products, and its free tier isn't offered in every country. The tutor only sends the learner's question, the lesson name and the code or error they chose to share.
 
-## Earlier accounts (Supabase)
-
-Until December 2026 accounts lived in Supabase. `legacy-account.js` brings a device that is still signed in that way across once (its progress and note images), using the public URL and publishable key left in `config.js`. When nobody needs that any more, remove those two values from `config.js` and `legacy-account.js`, and delete the Supabase project. `supabase/` keeps the old schema and tutor function for reference.
-
 ## 4. Running it on your own computer
 
 ```bash

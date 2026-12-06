@@ -1,7 +1,7 @@
 // File reading figure: a real file drawn character by character, with the position marker
 // that every read moves along. Add operations and watch what each one returns.
-import { h } from "../site.js?v=363dc0756e";
-import { py } from "../runtime.js?v=363dc0756e";
+import { h } from "../site.js?v=461e8854da";
+import { py } from "../runtime.js?v=461e8854da";
 
 const OPS = ["f.readline()", "f.read(3)", "f.read()", "f.readlines()", "for line in f: ...", "f.close()"];
 

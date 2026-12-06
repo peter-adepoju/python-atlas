@@ -25,7 +25,7 @@ Python Atlas is a free, 104-week course by Peter Oluwafemi Adepoju that takes a 
 - No commercial or "pro" or paid-tier mentions. The course stays free.
 - Credit any source adapted. Examples and data are original.
 - Feedback to Peter is direct. Progress messages are short, specific, and honest about problems found and fixed.
-- **Security:** never ask for or handle secret keys (Supabase secret or service_role keys, the Gemini key, the Google client secret). The publishable key and project URL in `course/static/js/config.js` are public and fine.
+- **Security:** never ask for or handle secret keys (Gemini keys, the Google client secret). The Google client ID in `course/static/config.js` is public and fine.
 
 ## 4. The quality bar
 
@@ -84,7 +84,6 @@ Peter asked for lessons to be doable bit by bit across days. Everything a learne
 
 ## 7. Outstanding items for Peter (not for you to do)
 
-- Run in Supabase: `grant select, insert, update, delete on table public.progress to authenticated;`
 - Test the time zone examples on Week 23 Day 5 in the browser.
 - Decide whether Week 24 Days 5 and 6 should keep using small classes before Phase 3 (they currently carry a note saying learners only use them).
 
