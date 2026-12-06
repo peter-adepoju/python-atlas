@@ -1,6 +1,6 @@
 // Comparison lab: all six comparisons for two values, and how strings are compared letter by letter.
-import { h } from "../site.js?v=6ffc4dbaf5";
-import { py } from "../runtime.js?v=6ffc4dbaf5";
+import { h } from "../site.js?v=437304b0e2";
+import { py } from "../runtime.js?v=437304b0e2";
 
 const OPS = ["==", "!=", "<", "<=", ">", ">="];
 

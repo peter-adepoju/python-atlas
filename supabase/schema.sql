@@ -43,3 +43,23 @@ returns int language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.tutor_bump(uuid) from public, anon, authenticated;
 grant execute on function public.tutor_bump(uuid) to service_role;
+
+-- Images in lesson notes: a private bucket, one folder per learner (named by their user id).
+-- The browser makes each image small (WebP, at most 1600px) before uploading it.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('note-images', 'note-images', false, 1048576, array['image/webp', 'image/jpeg', 'image/png'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Learners read their own note images" on storage.objects;
+create policy "Learners read their own note images" on storage.objects for select to authenticated
+  using (bucket_id = 'note-images' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists "Learners add their own note images" on storage.objects;
+create policy "Learners add their own note images" on storage.objects for insert to authenticated
+  with check (bucket_id = 'note-images' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists "Learners update their own note images" on storage.objects;
+create policy "Learners update their own note images" on storage.objects for update to authenticated
+  using (bucket_id = 'note-images' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists "Learners delete their own note images" on storage.objects;
+create policy "Learners delete their own note images" on storage.objects for delete to authenticated
+  using (bucket_id = 'note-images' and (storage.foldername(name))[1] = (select auth.uid())::text);

@@ -1,8 +1,17 @@
 // The notebook: every lesson note in one place, each on a full page.
-import "./common.js?v=6ffc4dbaf5";
-import { $, h, SITE } from "../site.js?v=6ffc4dbaf5";
-import { progress } from "../progress.js?v=6ffc4dbaf5";
-import { noteEditor, exportButtons, allNotes } from "../notes.js?v=6ffc4dbaf5";
+import "./common.js?v=437304b0e2";
+import { $, h, SITE } from "../site.js?v=437304b0e2";
+import { progress } from "../progress.js?v=437304b0e2";
+import { noteEditor, exportButtons, allNotes } from "../notes.js?v=437304b0e2";
+
+// "120 words", "2 images" or "45 words, 1 image".
+function size(n) {
+  const pics = (n.ops || []).filter((o) => o.insert && o.insert["note-image"]).length;
+  const parts = [];
+  if (n.words || !pics) parts.push(`${n.words || 0} word${n.words === 1 ? "" : "s"}`);
+  if (pics) parts.push(`${pics} image${pics === 1 ? "" : "s"}`);
+  return parts.join(", ");
+}
 
 const course = await (await fetch(SITE.root + "assets/data/course.json")).json();
 const built = new Set(course.built);
@@ -27,7 +36,7 @@ function drawList() {
   list.replaceChildren(...notes.map((n) => {
     const d = days.get(n.id);
     return h("li", {}, h("a", { href: "#" + n.id, class: n.id === current ? "is-here" : "", "aria-current": n.id === current ? "page" : null },
-      h("strong", {}, d.title), h("span", {}, `${where(d)} · ${n.words || 0} word${n.words === 1 ? "" : "s"} · ${fmt(n.at)}`)));
+      h("strong", {}, d.title), h("span", {}, `${where(d)} · ${size(n)} · ${fmt(n.at)}`)));
   }));
   if (!notes.length) list.append(h("li", { class: "nb-none" }, "No notes yet."));
 }

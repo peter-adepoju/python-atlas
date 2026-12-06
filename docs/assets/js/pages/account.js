@@ -1,7 +1,7 @@
-import "./common.js?v=6ffc4dbaf5";
-import { $, h, SITE } from "../site.js?v=6ffc4dbaf5";
-import { progress, getClient, onAuth, onSync, syncNow, signOut, forgetDevice } from "../progress.js?v=6ffc4dbaf5";
-import { displayName, avatar } from "../user.js?v=6ffc4dbaf5";
+import "./common.js?v=437304b0e2";
+import { $, h, SITE } from "../site.js?v=437304b0e2";
+import { progress, getClient, onAuth, onSync, syncNow, signOut, forgetDevice } from "../progress.js?v=437304b0e2";
+import { displayName, avatar } from "../user.js?v=437304b0e2";
 
 const client = await getClient().catch(() => null);
 let mode = "in"; // "in" or "up"
@@ -127,7 +127,7 @@ if (!client) {
     e.preventDefault();
     const full_name = $("#name-edit").value.trim();
     const { error } = await client.auth.updateUser({ data: { full_name } });
-    const { toast } = await import("../site.js?v=6ffc4dbaf5");
+    const { toast } = await import("../site.js?v=437304b0e2");
     toast(error ? "Couldn't save your name. Try again." : "Name saved", error ? "info" : "ok");
   };
   $("#signout").onclick = () => signOut();
@@ -142,6 +142,6 @@ $("#export").onclick = () => {
 $("#import").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  const { toast } = await import("../site.js?v=6ffc4dbaf5");
+  const { toast } = await import("../site.js?v=437304b0e2");
   try { progress.import(await f.text()); toast("Progress loaded", "ok"); } catch { toast("That file couldn't be read."); }
 };

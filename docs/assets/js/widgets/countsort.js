@@ -1,6 +1,6 @@
 // Counting sort: tally each value into a box, then read the boxes out in order. No item is ever
 // compared with another.
-import { h } from "../site.js?v=6ffc4dbaf5";
+import { h } from "../site.js?v=437304b0e2";
 
 export default function countsort(el, { values = [3, 1, 4, 1, 5, 2, 0, 4, 1, 3], max = 5 } = {}) {
   const frames = [];

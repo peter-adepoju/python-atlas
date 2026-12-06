@@ -7,7 +7,7 @@
 // done bit by bit: close the page, come back tomorrow, and everything solved or typed so far is
 // still there. On a shared or borrowed device, "Forget progress on this device" on the account
 // page clears it. Progress made before signing in is added to the account you sign in to.
-import { SITE, today } from "./site.js?v=6ffc4dbaf5";
+import { SITE, today } from "./site.js?v=437304b0e2";
 
 const GUEST = "atlas.progress.guest";
 const LEGACY = "atlas.progress.v1";   // the old signed-out space, kept on the device until sign-in
