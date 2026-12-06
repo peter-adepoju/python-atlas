@@ -1,11 +1,12 @@
 // Lesson notes: a page-like editor with Python code blocks and LaTeX maths, saved with your progress
 // (on this device, and in your account when signed in), and exported as a PDF to download or to keep in
-// Google Drive.
+// Google Drive. Images are kept apart from the note (see note-images.js); the note holds their ids.
 //
 // The editor is Quill (BSD-3-Clause), maths is KaTeX (MIT), code colours are highlight.js (BSD-3-Clause),
 // and the PDF is drawn with html2canvas and jsPDF (both MIT). They are loaded only when notes are opened.
 import { SITE, h, $, $$, toast } from "./site.js";
 import { progress, onSync } from "./progress.js";
+import { shrink, storeImage, imageUrl, uploadPending } from "./note-images.js";
 
 const VENDOR = () => SITE.root + "assets/vendor/notes/";
 const noteKey = (id) => "note:" + id;
@@ -44,7 +45,49 @@ const loadPdf = () => Promise.all([asset(v("jspdf.umd.min.js")), asset(v("html2c
 // ------------------------------------------------------------ the editor
 
 const FORMATS = ["bold", "italic", "underline", "strike", "link", "code", "header", "list", "blockquote",
-  "code-block", "code-token", "formula", "align", "indent", "highlight"];
+  "code-block", "code-token", "formula", "align", "indent", "highlight", "note-image"];
+
+// Images: an <img class="nb-img" data-id> whose picture comes from note-images.js. The size is
+// "" (as it is, up to the page width), "small", "medium" or "full".
+const IMAGE_SIZES = [["small", "Small"], ["medium", "Medium"], ["", "Original"], ["full", "Full width"]];
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+function showImage(node, id) {
+  node.src = BLANK;
+  node.classList.add("is-loading");
+  node._ready = imageUrl(id).then((url) => {
+    node.classList.remove("is-loading");
+    if (url) node.src = url;
+    else { node.classList.add("is-missing"); node.title = "This image isn't on this device. Sign in to see images from your other devices."; }
+  }).catch(() => { node.classList.remove("is-loading"); node.classList.add("is-missing"); });
+}
+let imageReady = false;
+function registerImage(Quill) {
+  if (imageReady) return;
+  const { EmbedBlot } = Quill.import("parchment");
+  class NoteImage extends EmbedBlot {
+    static create(value) {
+      const node = super.create(value);
+      node.setAttribute("data-id", value.id);
+      node.setAttribute("alt", value.alt || "Image");
+      node.setAttribute("draggable", "false");
+      if (value.size) node.setAttribute("data-size", value.size);
+      // The real size reserves the space while the picture loads, so the note doesn't jump.
+      if (value.w && value.h) { node.setAttribute("width", value.w); node.setAttribute("height", value.h); }
+      showImage(node, value.id);
+      return node;
+    }
+    static value(node) {
+      return { id: node.getAttribute("data-id"), alt: node.getAttribute("alt") || "", size: node.getAttribute("data-size") || "",
+        w: +node.getAttribute("width") || 0, h: +node.getAttribute("height") || 0 };
+    }
+  }
+  NoteImage.blotName = "note-image";
+  NoteImage.tagName = "IMG";
+  NoteImage.className = "nb-img";
+  Quill.register(NoteImage, true);
+  imageReady = true;
+}
+const hasImages = (ops) => (ops || []).some((o) => o.insert && o.insert["note-image"]);
 
 // Highlighter colours. A highlight is stored as a class (hl-yellow), so pasted text can't bring its own backgrounds.
 const HIGHLIGHTS = [["yellow", "Yellow"], ["green", "Green"], ["blue", "Blue"], ["pink", "Pink"], ["orange", "Orange"]];
@@ -72,6 +115,7 @@ const ICONS = {
   center: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',
   right: '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>',
   justify: '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5 4 3.5L16 14l4 4"/>',
   highlight: '<path d="M14.5 4.5l5 5L11 18H6v-5z"/><path d="M12 7l5 5"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico">${ICONS[name]}</svg>`;
@@ -118,6 +162,7 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
   await loadEditor();
   const Quill = window.Quill;
   registerHighlight(Quill);
+  registerImage(Quill);
   const bar = h("div", { class: "nb-toolbar", role: "toolbar", "aria-label": "Formatting" });
   const editorEl = h("div", { class: "nb-editor" });
   const head = h("header", { class: "nb-sheet-head" }, h("p", { class: "nb-sheet-where" }, where), h("h2", { class: "nb-sheet-title" }, title));
@@ -132,6 +177,8 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
       syntax: { hljs: window.hljs, languages: [{ key: "python", label: "Python" }, { key: "plain", label: "Plain text" }], interval: 400 },
       history: { delay: 800, maxStack: 200, userOnly: true },
       clipboard: {},
+      // Pasted or dropped picture files come here (Quill's own handler would put the whole file in the note).
+      uploader: { mimetypes: ["image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp"], handler: (range, files) => insertImages(files, range) },
     },
   });
   const syntax = quill.getModule("syntax");
@@ -193,6 +240,66 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
     menu.style.top = r.bottom + 6 + "px";
     menu.style.left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left)) + "px";
   }
+  // Images: from the toolbar's file picker, or pasted or dropped (through the uploader module above).
+  const picker = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, "aria-hidden": "true" });
+  picker.addEventListener("change", () => insertImages(picker.files));
+  async function insertImages(files, range) {
+    const list = [...(files || [])].filter((f) => /^image\//.test(f.type));
+    if (!list.length) return;
+    let at = (range || quill.getSelection(true) || { index: quill.getLength() - 1 }).index;
+    status.textContent = "Adding the image…";
+    for (const file of list) {
+      try {
+        const { blob, width, height } = await shrink(file);
+        const id = await storeImage(blob);
+        const alt = file.name && !/^image\.\w+$/i.test(file.name) ? file.name.replace(/\.\w+$/, "") : "Image";
+        quill.insertEmbed(at, "note-image", { id, alt, w: width, h: height }, "user");
+        at += 1;
+        quill.setSelection(at, 0, "user");
+      } catch {
+        toast(`Couldn't add ${file.name || "that image"}. Try a PNG or JPEG.`, "error");
+      }
+    }
+  }
+  // Click an image for its sizes, or to take it out.
+  function imageMenu(node) {
+    $$(".nb-img-menu").forEach((x) => x.remove());
+    const blot = Quill.find(node);
+    if (!blot) return;
+    const index = quill.getIndex(blot);
+    quill.setSelection(index, 1, "silent");
+    node.classList.add("is-picked");
+    const value = blot.constructor.value(node);
+    const done = (change) => {
+      menu.remove();
+      node.classList.remove("is-picked");
+      document.removeEventListener("mousedown", away, true);
+      if (change === "delete") quill.deleteText(index, 1, "user");
+      else if (change !== null && change !== value.size) {
+        quill.deleteText(index, 1, "user");
+        quill.insertEmbed(index, "note-image", { ...value, size: change }, "user");
+      }
+      quill.setSelection(index + (change === "delete" ? 0 : 1), 0, "user");
+    };
+    const item = (label, val, extra = "") => {
+      const b = h("button", { type: "button", class: "nb-img-opt" + extra + (val === value.size ? " is-on" : ""), onclick: () => done(val) }, label);
+      b.addEventListener("mousedown", (e) => e.preventDefault());
+      return b;
+    };
+    const menu = h("div", { class: "nb-hl-menu nb-img-menu", role: "menu", "aria-label": "Image" },
+      ...IMAGE_SIZES.map(([val, label]) => item(label, val)), item("Remove", "delete", " is-danger"));
+    menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); done(null); } });
+    const away = (e) => { if (!menu.contains(e.target) && e.target !== node) done(null); };
+    document.addEventListener("mousedown", away, true);
+    document.body.append(menu);
+    const r = node.getBoundingClientRect();
+    menu.style.top = Math.max(8, Math.min(window.innerHeight - menu.offsetHeight - 8, r.top + 8)) + "px";
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left + 8)) + "px";
+  }
+  editorEl.addEventListener("click", (e) => {
+    const node = e.target.closest("img.nb-img");
+    if (node && editorEl.contains(node)) imageMenu(node);
+  });
   // Alignment: one button showing the current alignment, with a menu of the four.
   const ALIGNS = [["left", "Left", false], ["center", "Centre", "center"], ["right", "Right", "right"], ["justify", "Justified", "justify"]];
   const alignBtn = btn("align", "Alignment", () => pickAlign(), icon("left") + '<span class="nb-caret" aria-hidden="true">▾</span>');
@@ -233,7 +340,8 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
     btn("check", "Checklist", () => { const l = quill.getFormat().list; quill.format("list", l === "checked" || l === "unchecked" ? false : "unchecked", "user"); refresh(); }),
     btn("quote", "Quote", toggle("blockquote")), alignBtn, sep(),
     btn("code", "Inline code", toggle("code")), btn("block", "Python code block", () => { const on = quill.getFormat()["code-block"]; quill.format("code-block", on ? false : "python", "user"); refresh(); }),
-    btn("formula", "Maths (LaTeX)", () => addFormula(), '<span class="nb-fx">∑</span>'), sep(),
+    btn("formula", "Maths (LaTeX)", () => addFormula(), '<span class="nb-fx">∑</span>'),
+    btn("image", "Insert an image (or paste or drop one)", () => { picker.value = ""; picker.click(); }), picker, sep(),
     btn("clear", "Clear formatting", () => { const r = quill.getSelection(true); if (r) quill.removeFormat(r.index, Math.max(1, r.length), "user"); refresh(); }),
     h("span", { class: "nb-grow" }), status);
 
@@ -417,6 +525,9 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
   // --- saving
   const saved = progress.get(noteKey(id));
   if (saved && saved.ops) quill.setContents({ ops: saved.ops }, "silent");
+  // Images added while signed out or offline go to the account now.
+  const ids = ((saved && saved.ops) || []).map((o) => o.insert && o.insert["note-image"] && o.insert["note-image"].id).filter(Boolean);
+  if (ids.length) uploadPending(ids).catch(() => {});
   quill.history.clear();
   let lastSaved = JSON.stringify((saved && saved.ops) || []);
   let timer = null;
@@ -459,8 +570,14 @@ export async function noteEditor(host, { id, title, where, compact = false }) {
   return {
     quill,
     save,
-    isEmpty: () => !quill.getText().trim() && !quill.getContents().ops.some((o) => o.insert && o.insert.formula),
-    pdf: async () => { save(); syntax.highlight(null, true); return notePdf(sheet, { title, where }); },
+    isEmpty: () => !quill.getText().trim() && !quill.getContents().ops.some((o) => o.insert && o.insert.formula) && !hasImages(quill.getContents().ops),
+    pdf: async () => {
+      save();
+      syntax.highlight(null, true);
+      await Promise.all($$("img.nb-img", editorEl).map((img) => img._ready || null));
+      await Promise.all($$("img.nb-img", editorEl).map((img) => (img.decode ? img.decode().catch(() => {}) : null)));
+      return notePdf(sheet, { title, where });
+    },
     destroy() { save(); offSync(); offSub(); removeEventListener("pagehide", flush); host.replaceChildren(); },
   };
 }
@@ -675,6 +792,6 @@ export function exportButtons(getEditor, { id, title, where }) {
 /** Every note with something in it, newest first: [{ id, title, where, words, at }]. */
 export function allNotes() {
   return progress.all("note:").map(([k, v]) => ({ id: k.slice(5), ...(v || {}) }))
-    .filter((n) => n.words || (n.ops || []).some((o) => o.insert && o.insert.formula))
+    .filter((n) => n.words || (n.ops || []).some((o) => o.insert && o.insert.formula) || hasImages(n.ops))
     .sort((a, b) => (b.at || 0) - (a.at || 0));
 }

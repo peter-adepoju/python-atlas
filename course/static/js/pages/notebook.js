@@ -4,6 +4,15 @@ import { $, h, SITE } from "../site.js";
 import { progress } from "../progress.js";
 import { noteEditor, exportButtons, allNotes } from "../notes.js";
 
+// "120 words", "2 images" or "45 words, 1 image".
+function size(n) {
+  const pics = (n.ops || []).filter((o) => o.insert && o.insert["note-image"]).length;
+  const parts = [];
+  if (n.words || !pics) parts.push(`${n.words || 0} word${n.words === 1 ? "" : "s"}`);
+  if (pics) parts.push(`${pics} image${pics === 1 ? "" : "s"}`);
+  return parts.join(", ");
+}
+
 const course = await (await fetch(SITE.root + "assets/data/course.json")).json();
 const built = new Set(course.built);
 const days = new Map();
@@ -27,7 +36,7 @@ function drawList() {
   list.replaceChildren(...notes.map((n) => {
     const d = days.get(n.id);
     return h("li", {}, h("a", { href: "#" + n.id, class: n.id === current ? "is-here" : "", "aria-current": n.id === current ? "page" : null },
-      h("strong", {}, d.title), h("span", {}, `${where(d)} · ${n.words || 0} word${n.words === 1 ? "" : "s"} · ${fmt(n.at)}`)));
+      h("strong", {}, d.title), h("span", {}, `${where(d)} · ${size(n)} · ${fmt(n.at)}`)));
   }));
   if (!notes.length) list.append(h("li", { class: "nb-none" }, "No notes yet."));
 }
