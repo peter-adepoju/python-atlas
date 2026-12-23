@@ -1,5 +1,5 @@
 // How a signed-in learner is shown: name and avatar.
-import { h } from "./site.js?v=461e8854da";
+import { h } from "./site.js?v=4ca637ec09";
 
 export function displayName(user) {
   if (!user) return "";

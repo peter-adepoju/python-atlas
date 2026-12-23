@@ -1,6 +1,6 @@
 // Exam timer: start it when you begin; it counts down, survives a page reload, and tells you
 // when time is up. It never locks anything: the exam is for you.
-import { h } from "../site.js?v=461e8854da";
+import { h } from "../site.js?v=4ca637ec09";
 
 export default function examtimer(el, { minutes = 120, key = "exam" } = {}) {
   const store = "atlas-timer:" + key;

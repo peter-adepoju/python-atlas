@@ -1,6 +1,6 @@
 // What Python does with your code: tokens → tree → bytecode → output. All computed live.
-import { h } from "../site.js?v=461e8854da";
-import { py } from "../runtime.js?v=461e8854da";
+import { h } from "../site.js?v=4ca637ec09";
+import { py } from "../runtime.js?v=4ca637ec09";
 
 const KIND_COLOURS = {
   NAME: "var(--blue)", KEYWORD: "var(--violet)", NUMBER: "#b5480f", STRING: "var(--green)", OP: "var(--ink-2)", COMMENT: "var(--ink-3)",

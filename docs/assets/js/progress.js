@@ -12,9 +12,9 @@
 // Drive ("device-<id>.json", the whole progress store) and reads the other devices' files. Only one
 // device ever writes a given file, so devices can't overwrite each other. Every key carries the time
 // it was last changed, and merging keeps the newest value of each key.
-import { today } from "./site.js?v=461e8854da";
-import { googleAccount, googleReady, onGoogle, connect, disconnect, hasToken, AuthNeeded, resumeOnNextTap } from "./google.js?v=461e8854da";
-import { atlasFolders, forgetFolders, findFiles, download, createFile, updateFile, trashFile } from "./drive.js?v=461e8854da";
+import { today } from "./site.js?v=4ca637ec09";
+import { googleAccount, googleReady, onGoogle, connect, disconnect, hasToken, AuthNeeded, resumeOnNextTap } from "./google.js?v=4ca637ec09";
+import { atlasFolders, forgetFolders, findFiles, download, createFile, updateFile, trashFile } from "./drive.js?v=4ca637ec09";
 
 const GUEST = "atlas.progress.guest";
 const LEGACY = "atlas.progress.v1";   // the old signed-out space, kept on the device until sign-in
@@ -248,7 +248,7 @@ async function runOnce() {
     setSync("synced");
     afterSync.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
     // Note images kept while signed out or offline go to Drive now (a small module, loaded once).
-    import("./note-images.js?v=461e8854da").then((m) => m.uploadPending()).catch(() => {});
+    import("./note-images.js?v=4ca637ec09").then((m) => m.uploadPending()).catch(() => {});
   } catch (e) {
     if (e instanceof AuthNeeded) { setSync("paused"); resumeOnNextTap(() => syncNow()); return; }
     if (navigator.onLine === false || e instanceof TypeError) { setSync("offline"); return; }

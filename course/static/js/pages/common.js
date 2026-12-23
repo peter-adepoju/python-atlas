@@ -7,6 +7,7 @@ import { settings, update as updateSettings, onSettings } from "../settings.js";
 import { initSearch } from "../search.js";
 import { initInstall, install, onInstallable } from "../install.js";
 import { loadCourse, nextDay } from "../resume.js";
+import { startLifeOs } from "../lifeos.js";
 
 let closeMenu = () => {};
 document.addEventListener("click", (e) => { const slot = document.getElementById("account-slot"); if (slot && !slot.contains(e.target)) closeMenu(); });
@@ -112,4 +113,4 @@ export function initCommon() {
   if (SITE.tutor) mountTutor();
 }
 
-if (!window.__atlasCommon) { window.__atlasCommon = true; initCommon(); }
+if (!window.__atlasCommon) { window.__atlasCommon = true; initCommon(); startLifeOs(); }

@@ -1,6 +1,6 @@
-import "./common.js?v=461e8854da";
-import { $, h, SITE } from "../site.js?v=461e8854da";
-import { progress } from "../progress.js?v=461e8854da";
+import "./common.js?v=4ca637ec09";
+import { $, h, SITE } from "../site.js?v=4ca637ec09";
+import { progress } from "../progress.js?v=4ca637ec09";
 
 const course = await (await fetch(SITE.root + "assets/data/course.json")).json();
 const built = new Set(course.built);

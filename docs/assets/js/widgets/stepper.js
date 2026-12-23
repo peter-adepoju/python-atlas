@@ -1,6 +1,6 @@
 // Expression stepper: Python evaluates an expression one small step at a time.
-import { h, reducedMotion } from "../site.js?v=461e8854da";
-import { py } from "../runtime.js?v=461e8854da";
+import { h, reducedMotion } from "../site.js?v=4ca637ec09";
+import { py } from "../runtime.js?v=4ca637ec09";
 
 function highlighted(text, span) {
   if (!span) return document.createTextNode(text);

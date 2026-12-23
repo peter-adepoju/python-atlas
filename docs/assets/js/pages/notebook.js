@@ -1,8 +1,8 @@
 // The notebook: every lesson note in one place, each on a full page.
-import "./common.js?v=461e8854da";
-import { $, h, SITE } from "../site.js?v=461e8854da";
-import { progress } from "../progress.js?v=461e8854da";
-import { noteEditor, exportButtons, allNotes } from "../notes.js?v=461e8854da";
+import "./common.js?v=4ca637ec09";
+import { $, h, SITE } from "../site.js?v=4ca637ec09";
+import { progress } from "../progress.js?v=4ca637ec09";
+import { noteEditor, exportButtons, allNotes } from "../notes.js?v=4ca637ec09";
 
 // "120 words", "2 images" or "45 words, 1 image".
 function size(n) {

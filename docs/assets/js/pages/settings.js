@@ -1,8 +1,9 @@
-import "./common.js?v=461e8854da";
-import { $, h, toast } from "../site.js?v=461e8854da";
-import { settings, update, reset, onSettings, DEFAULTS } from "../settings.js?v=461e8854da";
-import { mountConsoles } from "../console.js?v=461e8854da";
-import { keyForm, geminiKey, setGeminiKey } from "../gemini-ui.js?v=461e8854da";
+import "./common.js?v=4ca637ec09";
+import { $, h, toast } from "../site.js?v=4ca637ec09";
+import { settings, update, reset, onSettings, DEFAULTS } from "../settings.js?v=4ca637ec09";
+import { mountConsoles } from "../console.js?v=4ca637ec09";
+import { keyForm, geminiKey, setGeminiKey } from "../gemini-ui.js?v=4ca637ec09";
+import { lifeOsToken, setLifeOsToken, talkToLifeOs } from "../lifeos.js?v=4ca637ec09";
 
 const GROUPS = [
   ["Appearance", [
@@ -67,6 +68,38 @@ function drawKey() {
 }
 drawKey();
 addEventListener("atlas:gemini-key", drawKey);
+
+// Life OS: the token that lets the course and Life OS hear each other.
+function drawLifeOs() {
+  const body = $("#lifeos-body");
+  if (!body) return;
+  const token = lifeOsToken();
+  if (token) {
+    const off = h("button", { type: "button", class: "btn btn-quiet" }, "Disconnect");
+    off.addEventListener("click", () => { setLifeOsToken(""); toast("Life OS disconnected"); });
+    body.replaceChildren(
+      h("p", { class: "setting-d" }, "Life OS knows where the course has got to: the next lesson, days done, your streak and cards due. It can ask the course to mark a lesson done or keep a note, and nothing else."),
+      off);
+    return;
+  }
+  const input = h("input", { type: "password", class: "w-input gk-input", placeholder: "Paste the token from Life OS", "aria-label": "Life OS token", autocomplete: "off", spellcheck: "false" });
+  const save = h("button", { type: "button", class: "btn btn-check" }, "Connect");
+  save.addEventListener("click", async () => {
+    const value = input.value.trim();
+    if (!value) return;
+    save.disabled = true;
+    setLifeOsToken(value);
+    const out = await talkToLifeOs().catch(() => null);
+    save.disabled = false;
+    toast(out && out.said ? "Life OS has heard from the course" : "Saved. Life OS did not answer just now");
+    drawLifeOs();
+  });
+  body.replaceChildren(
+    h("p", { class: "setting-d" }, "Life OS keeps the rest of your week: deadlines, applications, mail. Paste the token from its Your apps page and the course will tell it where you are, and pick up a lesson you have marked done over there."),
+    h("div", { class: "gk-row" }, input, save));
+}
+drawLifeOs();
+addEventListener("atlas:lifeos-token", drawLifeOs);
 $("#reset-settings").onclick = () => { reset(); toast("Settings restored"); };
 void DEFAULTS;
 

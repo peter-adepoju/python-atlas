@@ -1,12 +1,13 @@
 // Runs on every page: account link, streak, review badge and the tutor.
-import { SITE, $, h } from "../site.js?v=461e8854da";
-import { displayName, firstName, avatar } from "../user.js?v=461e8854da";
-import { progress, onAuth, onSync, signOut } from "../progress.js?v=461e8854da";
-import { mountTutor } from "../tutor.js?v=461e8854da";
-import { settings, update as updateSettings, onSettings } from "../settings.js?v=461e8854da";
-import { initSearch } from "../search.js?v=461e8854da";
-import { initInstall, install, onInstallable } from "../install.js?v=461e8854da";
-import { loadCourse, nextDay } from "../resume.js?v=461e8854da";
+import { SITE, $, h } from "../site.js?v=4ca637ec09";
+import { displayName, firstName, avatar } from "../user.js?v=4ca637ec09";
+import { progress, onAuth, onSync, signOut } from "../progress.js?v=4ca637ec09";
+import { mountTutor } from "../tutor.js?v=4ca637ec09";
+import { settings, update as updateSettings, onSettings } from "../settings.js?v=4ca637ec09";
+import { initSearch } from "../search.js?v=4ca637ec09";
+import { initInstall, install, onInstallable } from "../install.js?v=4ca637ec09";
+import { loadCourse, nextDay } from "../resume.js?v=4ca637ec09";
+import { startLifeOs } from "../lifeos.js?v=4ca637ec09";
 
 let closeMenu = () => {};
 document.addEventListener("click", (e) => { const slot = document.getElementById("account-slot"); if (slot && !slot.contains(e.target)) closeMenu(); });
@@ -112,4 +113,4 @@ export function initCommon() {
   if (SITE.tutor) mountTutor();
 }
 
-if (!window.__atlasCommon) { window.__atlasCommon = true; initCommon(); }
+if (!window.__atlasCommon) { window.__atlasCommon = true; initCommon(); startLifeOs(); }

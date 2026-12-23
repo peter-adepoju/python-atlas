@@ -1,9 +1,9 @@
-import "./common.js?v=461e8854da";
-import { $, h, toast } from "../site.js?v=461e8854da";
-import { progress, accountsOn, onAuth, onSync, syncNow, signIn, signOut, forgetDevice } from "../progress.js?v=461e8854da";
-import { googleError, onGoogle, loadGis, connect, hasToken } from "../google.js?v=461e8854da";
-import { atlasFolders, folderUrl } from "../drive.js?v=461e8854da";
-import { displayName, avatar } from "../user.js?v=461e8854da";
+import "./common.js?v=4ca637ec09";
+import { $, h, toast } from "../site.js?v=4ca637ec09";
+import { progress, accountsOn, onAuth, onSync, syncNow, signIn, signOut, forgetDevice } from "../progress.js?v=4ca637ec09";
+import { googleError, onGoogle, loadGis, connect, hasToken } from "../google.js?v=4ca637ec09";
+import { atlasFolders, folderUrl } from "../drive.js?v=4ca637ec09";
+import { displayName, avatar } from "../user.js?v=4ca637ec09";
 
 function message(text, kind = "info") {
   const m = $("#auth-msg");
